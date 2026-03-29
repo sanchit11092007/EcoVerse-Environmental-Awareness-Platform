@@ -1,0 +1,3798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoVerse – Environmental Awareness & Action Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0f0d;
+    --bg2: #0f1712;
+    --bg3: #141e18;
+    --surface: #1a2620;
+    --surface2: #1f2e28;
+    --accent: #4ade80;
+    --accent2: #22c55e;
+    --accent3: #86efac;
+    --danger: #f97316;
+    --danger2: #ef4444;
+    --warn: #facc15;
+    --text: #e8f5e9;
+    --text2: #9cb8a6;
+    --text3: #5a7a65;
+    --border: #1e3028;
+    --border2: #2a3f30;
+    --glow: 0 0 40px rgba(74,222,128,0.15);
+    --glow-strong: 0 0 80px rgba(74,222,128,0.25);
+    --radius: 12px;
+    --radius2: 20px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--accent2); border-radius: 3px; }
+
+  /* TYPOGRAPHY */
+  h1,h2,h3,h4 { font-family: 'Syne', sans-serif; }
+  .mono { font-family: 'DM Mono', monospace; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 40px;
+    background: rgba(10,15,13,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.4rem;
+    color: var(--accent);
+    display: flex; align-items: center; gap: 10px;
+    cursor: pointer;
+  }
+
+  .nav-logo span { color: var(--text); }
+
+  .nav-links {
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  }
+
+  .nav-links a {
+    color: var(--text2); text-decoration: none;
+    font-size: 0.82rem; padding: 6px 14px;
+    border-radius: 20px; transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .nav-links a:hover { color: var(--accent); background: var(--surface); }
+
+  .nav-auth { display: flex; gap: 8px; align-items: center; }
+
+  .btn {
+    padding: 10px 22px; border-radius: 24px; font-size: 0.85rem;
+    font-family: 'DM Sans', sans-serif; font-weight: 500;
+    cursor: pointer; border: none; transition: all 0.25s;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-ghost {
+    background: transparent; color: var(--text2);
+    border: 1px solid var(--border2);
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-primary {
+    background: var(--accent); color: #0a0f0d; font-weight: 600;
+  }
+  .btn-primary:hover { background: var(--accent3); transform: translateY(-1px); box-shadow: var(--glow); }
+
+  .btn-danger {
+    background: var(--danger); color: white; font-weight: 600;
+  }
+  .btn-danger:hover { opacity: 0.85; }
+
+  /* SECTIONS */
+  section { scroll-margin-top: 70px; }
+
+  .section-label {
+    font-family: 'DM Mono', monospace; font-size: 0.75rem;
+    color: var(--accent); letter-spacing: 0.15em; text-transform: uppercase;
+    margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-label::before {
+    content: ''; width: 20px; height: 1px; background: var(--accent);
+  }
+
+  .section-title {
+    font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800;
+    line-height: 1.15; margin-bottom: 16px;
+  }
+
+  .section-desc {
+    color: var(--text2); font-size: 1rem; line-height: 1.7;
+    max-width: 600px;
+  }
+
+  .container {
+    max-width: 1280px; margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh; display: flex; align-items: center;
+    position: relative; overflow: hidden; padding-top: 80px;
+  }
+
+  #hero-canvas {
+    position: absolute; inset: 0; z-index: 0;
+  }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    max-width: 700px;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.3);
+    color: var(--accent); padding: 8px 18px; border-radius: 24px;
+    font-size: 0.8rem; font-family: 'DM Mono', monospace;
+    letter-spacing: 0.1em; margin-bottom: 28px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .hero-badge::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent); animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; } 50% { opacity: 0.3; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-title {
+    font-size: clamp(2.5rem, 7vw, 5.5rem); font-weight: 800;
+    line-height: 1.05; margin-bottom: 24px;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+
+  .hero-title .highlight {
+    color: var(--accent);
+    position: relative;
+  }
+
+  .hero-title .danger-text { color: var(--danger); }
+
+  .hero-sub {
+    font-size: 1.1rem; color: var(--text2); line-height: 1.75;
+    margin-bottom: 40px; max-width: 560px;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .hero-cta {
+    display: flex; gap: 14px; flex-wrap: wrap;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .hero-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 20px; margin-top: 60px;
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+
+  .hero-stat {
+    background: rgba(26,38,32,0.6); border: 1px solid var(--border2);
+    border-radius: var(--radius); padding: 20px 24px;
+    backdrop-filter: blur(10px);
+  }
+
+  .hero-stat-num {
+    font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800;
+    color: var(--accent); display: block;
+  }
+
+  .hero-stat-num.danger { color: var(--danger); }
+
+  .hero-stat-label {
+    color: var(--text2); font-size: 0.82rem; margin-top: 4px; display: block;
+  }
+
+  /* SCROLL INDICATOR */
+  .scroll-indicator {
+    position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+    z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: var(--text3); font-size: 0.75rem; font-family: 'DM Mono', monospace;
+    animation: fadeUp 1s 0.8s both;
+  }
+
+  .scroll-dot {
+    width: 20px; height: 30px; border: 1px solid var(--text3);
+    border-radius: 10px; position: relative;
+  }
+
+  .scroll-dot::after {
+    content: ''; position: absolute; top: 5px; left: 50%; transform: translateX(-50%);
+    width: 4px; height: 8px; background: var(--text3); border-radius: 2px;
+    animation: scrollDown 1.5s infinite;
+  }
+
+  @keyframes scrollDown {
+    0% { transform: translateX(-50%) translateY(0); opacity: 1; }
+    100% { transform: translateX(-50%) translateY(10px); opacity: 0; }
+  }
+
+  /* ALERT BANNER */
+  .alert-banner {
+    background: linear-gradient(90deg, rgba(249,115,22,0.15), rgba(239,68,68,0.1));
+    border: 1px solid rgba(249,115,22,0.3);
+    border-radius: var(--radius); padding: 18px 24px;
+    margin-bottom: 32px; display: flex; gap: 16px; align-items: flex-start;
+  }
+
+  .alert-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 2px; }
+
+  .alert-content strong { color: var(--danger); font-family: 'Syne', sans-serif; }
+
+  .alert-content p { color: var(--text2); font-size: 0.9rem; margin-top: 4px; line-height: 1.5; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: var(--radius2); padding: 28px;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+
+  .card:hover { border-color: var(--accent); box-shadow: var(--glow); }
+
+  .card-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  /* TABS */
+  .tab-bar {
+    display: flex; gap: 4px; background: var(--surface);
+    border-radius: 30px; padding: 4px; margin-bottom: 28px;
+    width: fit-content; flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    padding: 9px 22px; border-radius: 26px; border: none;
+    background: transparent; color: var(--text2);
+    font-family: 'DM Sans', sans-serif; font-size: 0.85rem;
+    cursor: pointer; transition: all 0.2s; font-weight: 500;
+  }
+
+  .tab-btn.active {
+    background: var(--accent); color: #0a0f0d; font-weight: 600;
+  }
+
+  .tab-panel { display: none; animation: fadeUp 0.3s ease; }
+  .tab-panel.active { display: block; }
+
+  /* CHART CONTAINERS */
+  .chart-wrap {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: var(--radius2); padding: 24px;
+    position: relative;
+  }
+
+  .chart-title {
+    font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .chart-sub { color: var(--text2); font-size: 0.8rem; margin-bottom: 20px; }
+
+  .chart-wrap canvas { max-height: 280px; }
+
+  /* QUIZ */
+  .quiz-option {
+    width: 100%; text-align: left;
+    background: var(--surface); border: 1px solid var(--border2);
+    color: var(--text); padding: 14px 20px; border-radius: var(--radius);
+    cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    transition: all 0.2s; margin-bottom: 10px; display: flex; gap: 14px;
+    align-items: center;
+  }
+
+  .quiz-option:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .quiz-option.correct { border-color: var(--accent); background: rgba(74,222,128,0.1); color: var(--accent); }
+  .quiz-option.wrong { border-color: var(--danger2); background: rgba(239,68,68,0.1); color: var(--danger2); }
+  .quiz-option:disabled { cursor: default; }
+
+  .quiz-letter {
+    width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--text3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 600; flex-shrink: 0;
+  }
+
+  /* PROGRESS */
+  .progress-bar {
+    height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%; border-radius: 3px; background: var(--accent);
+    transition: width 0.5s ease;
+  }
+
+  .progress-fill.danger { background: var(--danger); }
+  .progress-fill.warn { background: var(--warn); }
+
+  /* CHALLENGES */
+  .challenge-item {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: var(--radius); padding: 16px 20px;
+    display: flex; align-items: center; gap: 16px;
+    transition: all 0.2s; cursor: pointer;
+  }
+
+  .challenge-item:hover { border-color: var(--accent2); }
+  .challenge-item.done { border-color: var(--accent); background: rgba(74,222,128,0.05); }
+
+  .challenge-icon { font-size: 1.5rem; flex-shrink: 0; }
+
+  .challenge-check {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 2px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    margin-left: auto; flex-shrink: 0; transition: all 0.2s;
+    color: transparent;
+  }
+
+  .challenge-item.done .challenge-check {
+    background: var(--accent); border-color: var(--accent); color: #0a0f0d;
+  }
+
+  /* USER MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 2000;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: var(--radius2); padding: 40px; width: 100%;
+    max-width: 440px; transform: translateY(20px);
+    transition: transform 0.3s;
+    position: relative;
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal h2 { font-size: 1.5rem; margin-bottom: 8px; }
+  .modal p { color: var(--text2); font-size: 0.875rem; margin-bottom: 28px; }
+
+  .form-group { margin-bottom: 18px; }
+
+  .form-group label {
+    display: block; color: var(--text2);
+    font-size: 0.8rem; margin-bottom: 8px;
+    font-family: 'DM Mono', monospace; letter-spacing: 0.05em;
+  }
+
+  .form-control {
+    width: 100%; padding: 12px 16px;
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: var(--radius); color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    outline: none; transition: border-color 0.2s;
+  }
+
+  .form-control:focus { border-color: var(--accent); }
+
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    background: none; border: none; color: var(--text2);
+    font-size: 1.5rem; cursor: pointer;
+  }
+
+  /* DASHBOARD */
+  .dash-stat {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: var(--radius2); padding: 24px;
+  }
+
+  .dash-stat-label {
+    color: var(--text2); font-size: 0.8rem;
+    font-family: 'DM Mono', monospace; letter-spacing: 0.05em;
+    margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+  }
+
+  .dash-stat-value {
+    font-family: 'Syne', sans-serif; font-size: 2.2rem;
+    font-weight: 800; color: var(--accent); line-height: 1;
+  }
+
+  .dash-stat-sub { color: var(--text3); font-size: 0.8rem; margin-top: 6px; }
+
+  /* SCENARIO */
+  .scenario-choice {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: var(--radius); padding: 16px 20px;
+    cursor: pointer; transition: all 0.2s; margin-bottom: 10px;
+  }
+
+  .scenario-choice:hover { border-color: var(--warn); }
+  .scenario-choice .choice-label { font-weight: 600; margin-bottom: 4px; }
+  .scenario-choice .choice-impact { color: var(--text2); font-size: 0.82rem; }
+
+  /* CONTENT SECTIONS */
+  .section-wrap {
+    padding: 90px 0;
+  }
+
+  .data-source {
+    font-family: 'DM Mono', monospace; font-size: 0.72rem;
+    color: var(--text3); margin-top: 12px;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  /* PRESENTATION MODE */
+  .pres-slide {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: var(--radius2); padding: 32px;
+    margin-bottom: 16px; position: relative; overflow: hidden;
+  }
+
+  .pres-slide::before {
+    content: attr(data-num);
+    position: absolute; right: 28px; top: 28px;
+    font-family: 'Syne', sans-serif; font-size: 4rem;
+    font-weight: 800; color: var(--border2); line-height: 1;
+  }
+
+  .slide-tag {
+    font-family: 'DM Mono', monospace; font-size: 0.7rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 12px; display: inline-block;
+    margin-bottom: 14px;
+  }
+
+  .slide-tag.problem { background: rgba(239,68,68,0.15); color: var(--danger2); border: 1px solid rgba(239,68,68,0.3); }
+  .slide-tag.causes { background: rgba(249,115,22,0.15); color: var(--danger); border: 1px solid rgba(249,115,22,0.3); }
+  .slide-tag.effects { background: rgba(250,204,21,0.15); color: var(--warn); border: 1px solid rgba(250,204,21,0.3); }
+  .slide-tag.casestudy { background: rgba(74,222,128,0.1); color: var(--accent); border: 1px solid rgba(74,222,128,0.25); }
+  .slide-tag.solutions { background: rgba(74,222,128,0.15); color: var(--accent2); border: 1px solid rgba(74,222,128,0.35); }
+
+  .slide-body { color: var(--text2); line-height: 1.8; font-size: 0.93rem; }
+
+  .slide-points { list-style: none; margin-top: 14px; }
+  .slide-points li {
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .slide-points li:last-child { border-bottom: none; }
+  .slide-points li::before { content: '→'; color: var(--accent); flex-shrink: 0; }
+
+  /* SOCIAL CONTENT */
+  .content-card {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: var(--radius2); padding: 24px;
+  }
+
+  .script-text {
+    font-size: 0.85rem; line-height: 1.9; color: var(--text2);
+    font-style: italic; border-left: 3px solid var(--accent);
+    padding-left: 16px; background: var(--bg3);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 16px 16px 16px 20px; margin: 14px 0;
+  }
+
+  /* ENGAGEMENT */
+  .eng-counter {
+    display: flex; align-items: center; gap: 12px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .eng-num {
+    font-size: 1.6rem; font-weight: 500; color: var(--accent);
+  }
+
+  /* IMMERSIVE */
+  #immersive-canvas {
+    width: 100%; height: 400px; border-radius: var(--radius2);
+    background: #000; display: block;
+  }
+
+  .hotspot-info {
+    background: rgba(15,23,18,0.95); border: 1px solid var(--accent);
+    border-radius: var(--radius); padding: 14px 18px;
+    position: absolute; z-index: 10; max-width: 260px;
+    display: none; pointer-events: none; font-size: 0.82rem;
+  }
+
+  /* CERTIFICATE */
+  #cert-preview {
+    background: linear-gradient(135deg, #0f2810 0%, #1a3820 50%, #0f2810 100%);
+    border: 2px solid var(--accent2);
+    border-radius: var(--radius2); padding: 48px;
+    text-align: center; position: relative; overflow: hidden;
+  }
+
+  #cert-preview::before {
+    content: ''; position: absolute; inset: 8px;
+    border: 1px solid rgba(74,222,128,0.3); border-radius: var(--radius);
+    pointer-events: none;
+  }
+
+  /* CASE STUDY */
+  .case-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 768px) {
+    .case-grid { grid-template-columns: 1fr; }
+    nav { padding: 14px 20px; }
+    .container { padding: 0 20px; }
+    .hero-stats { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .hero-title { font-size: 2.8rem; }
+  }
+
+  /* TABLE */
+  table {
+    width: 100%; border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+
+  th {
+    font-family: 'DM Mono', monospace; font-size: 0.72rem;
+    letter-spacing: 0.08em; color: var(--text3); text-align: left;
+    padding: 10px 16px; border-bottom: 1px solid var(--border2);
+  }
+
+  td {
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+    color: var(--text2);
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface); }
+
+  td.highlight { color: var(--accent); font-weight: 600; }
+  td.danger { color: var(--danger); font-weight: 600; }
+
+  /* NOTIFICATION */
+  .notif {
+    position: fixed; bottom: 24px; right: 24px; z-index: 3000;
+    background: var(--surface); border: 1px solid var(--accent);
+    border-radius: var(--radius); padding: 14px 20px;
+    font-size: 0.85rem; max-width: 320px;
+    transform: translateX(150%); transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: var(--glow);
+  }
+
+  .notif.show { transform: translateX(0); }
+  .notif strong { color: var(--accent); display: block; margin-bottom: 4px; }
+  .notif p { color: var(--text2); font-size: 0.8rem; }
+
+  /* FOOTER */
+  footer {
+    background: var(--bg2); border-top: 1px solid var(--border);
+    padding: 40px; text-align: center; color: var(--text3);
+    font-size: 0.82rem;
+  }
+
+  footer strong { color: var(--accent); }
+
+  /* BADGE */
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 20px; font-size: 0.75rem;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .badge-green { background: rgba(74,222,128,0.1); color: var(--accent); border: 1px solid rgba(74,222,128,0.25); }
+  .badge-orange { background: rgba(249,115,22,0.1); color: var(--danger); border: 1px solid rgba(249,115,22,0.25); }
+  .badge-red { background: rgba(239,68,68,0.1); color: var(--danger2); border: 1px solid rgba(239,68,68,0.25); }
+
+  .divider {
+    height: 1px; background: var(--border); margin: 32px 0;
+  }
+
+  .flex { display: flex; }
+  .flex-col { flex-direction: column; }
+  .gap-8 { gap: 8px; }
+  .gap-12 { gap: 12px; }
+  .gap-16 { gap: 16px; }
+  .gap-20 { gap: 20px; }
+  .gap-24 { gap: 24px; }
+  .items-center { align-items: center; }
+  .justify-between { justify-content: space-between; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+
+  @media (max-width: 900px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* ANIMATE ON SCROLL */
+  .anim-in {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .anim-in.visible { opacity: 1; transform: translateY(0); }
+
+  /* SCORE RING */
+  .score-ring {
+    width: 80px; height: 80px;
+    border-radius: 50%; border: 4px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800;
+    position: relative; color: var(--accent);
+    background: conic-gradient(var(--accent) calc(var(--pct)*1%), var(--surface2) 0);
+  }
+
+  .score-ring-inner {
+    width: 62px; height: 62px; border-radius: 50%;
+    background: var(--bg3); display: flex; align-items: center;
+    justify-content: center; font-size: 1rem; font-weight: 800;
+    color: var(--text);
+  }
+
+  /* ===== GAMES SECTION ===== */
+  .games-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 24px; margin-top: 36px;
+  }
+
+  .game-card {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: var(--radius2); overflow: hidden;
+    transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+    cursor: pointer;
+  }
+
+  .game-card:hover { border-color: var(--accent); box-shadow: var(--glow); transform: translateY(-3px); }
+
+  .game-card-header {
+    padding: 24px 24px 16px; display: flex; gap: 14px; align-items: flex-start;
+  }
+
+  .game-icon {
+    width: 52px; height: 52px; border-radius: var(--radius);
+    background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; flex-shrink: 0;
+  }
+
+  .game-icon.orange { background: rgba(249,115,22,0.1); border-color: rgba(249,115,22,0.2); }
+  .game-icon.yellow { background: rgba(250,204,21,0.1); border-color: rgba(250,204,21,0.2); }
+
+  .game-card-body { padding: 0 24px 24px; }
+
+  .game-difficulty {
+    font-family: 'DM Mono', monospace; font-size: 0.7rem;
+    letter-spacing: 0.1em; padding: 3px 10px; border-radius: 10px;
+    display: inline-block; margin-bottom: 12px;
+  }
+
+  .diff-easy { background: rgba(74,222,128,0.1); color: var(--accent); }
+  .diff-medium { background: rgba(250,204,21,0.1); color: var(--warn); }
+  .diff-hard { background: rgba(249,115,22,0.1); color: var(--danger); }
+
+  /* TIMED QUIZ GAME */
+  .tqg-container { max-width: 680px; }
+
+  .timer-ring {
+    width: 70px; height: 70px; border-radius: 50%; flex-shrink: 0;
+    background: conic-gradient(var(--accent) calc(var(--t,100)*1%), var(--surface2) 0);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .timer-inner {
+    width: 54px; height: 54px; border-radius: 50%; background: var(--bg3);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 800;
+    color: var(--accent);
+  }
+
+  .timer-inner.warn { color: var(--warn); }
+  .timer-inner.danger { color: var(--danger2); }
+
+  /* DRAG & DROP */
+  .waste-board {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+    margin: 20px 0;
+  }
+
+  @media (max-width: 600px) { .waste-board { grid-template-columns: 1fr; } }
+
+  .waste-bin {
+    border: 2px dashed var(--border2); border-radius: var(--radius2);
+    padding: 20px 16px; min-height: 160px;
+    transition: border-color 0.2s, background 0.2s;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+
+  .waste-bin.drag-over { border-color: var(--accent); background: rgba(74,222,128,0.05); }
+  .waste-bin.correct-drop { border-color: var(--accent); background: rgba(74,222,128,0.08); }
+  .waste-bin.wrong-drop { border-color: var(--danger2); background: rgba(239,68,68,0.08); }
+
+  .waste-bin-label {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 0.9rem; text-align: center;
+  }
+
+  .waste-items {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    min-height: 40px; width: 100%;
+  }
+
+  .waste-item {
+    background: var(--surface2); border: 1px solid var(--border2);
+    border-radius: var(--radius); padding: 8px 14px;
+    cursor: grab; font-size: 0.85rem; user-select: none;
+    transition: all 0.2s; display: flex; align-items: center; gap: 6px;
+  }
+
+  .waste-item:active { cursor: grabbing; opacity: 0.7; transform: scale(0.95); }
+  .waste-item:hover { border-color: var(--accent); }
+
+  .waste-source {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    margin-bottom: 20px; padding: 16px;
+    background: var(--bg3); border-radius: var(--radius2);
+    min-height: 60px;
+  }
+
+  /* SCENARIO GAME */
+  .scenario-game-card {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: var(--radius2); padding: 28px;
+    margin-bottom: 20px; position: relative; overflow: hidden;
+  }
+
+  .scenario-game-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent3));
+  }
+
+  .scenario-option {
+    background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: var(--radius); padding: 14px 18px;
+    cursor: pointer; transition: all 0.2s; margin-bottom: 10px;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+
+  .scenario-option:hover { border-color: var(--accent2); transform: translateX(4px); }
+  .scenario-option.selected-good { border-color: var(--accent); background: rgba(74,222,128,0.08); }
+  .scenario-option.selected-bad { border-color: var(--danger2); background: rgba(239,68,68,0.08); }
+  .scenario-option.selected-ok { border-color: var(--warn); background: rgba(250,204,21,0.06); }
+  .scenario-option:disabled, .scenario-option.disabled { cursor: default; pointer-events: none; }
+
+  .scenario-opt-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+
+  .eco-score-bar {
+    height: 10px; background: var(--surface2); border-radius: 5px;
+    overflow: hidden; margin: 6px 0;
+  }
+
+  .eco-score-fill {
+    height: 100%; border-radius: 5px;
+    transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+  }
+
+  .eco-score-fill.medium { background: linear-gradient(90deg, var(--warn), #fde68a); }
+  .eco-score-fill.low { background: linear-gradient(90deg, var(--danger2), var(--danger)); }
+
+  /* GAMIFICATION */
+  .badge-shelf {
+    display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px;
+  }
+
+  .achievement-badge {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: var(--radius2); padding: 16px 20px;
+    display: flex; align-items: center; gap: 14px;
+    transition: all 0.2s; flex: 1; min-width: 200px;
+  }
+
+  .achievement-badge.unlocked { border-color: var(--accent); background: rgba(74,222,128,0.05); }
+  .achievement-badge.locked { opacity: 0.45; filter: grayscale(0.6); }
+
+  .ach-icon {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(74,222,128,0.1); display: flex; align-items: center;
+    justify-content: center; font-size: 1.4rem; flex-shrink: 0;
+  }
+
+  .ach-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem; }
+  .ach-desc { color: var(--text2); font-size: 0.78rem; margin-top: 2px; }
+
+  /* TOTAL POINTS BADGE */
+  .pts-display {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.2);
+    border-radius: 30px; padding: 8px 18px;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem;
+    color: var(--accent);
+  }
+
+  /* GAME RESULT OVERLAY */
+  .game-result-overlay {
+    text-align: center; padding: 40px 20px; animation: fadeUp 0.4s ease;
+  }
+
+  .result-big-score {
+    font-family: 'Syne', sans-serif; font-size: 4rem; font-weight: 800;
+    color: var(--accent); line-height: 1; margin: 20px 0 8px;
+  }
+
+  .result-feedback {
+    background: rgba(74,222,128,0.06); border: 1px solid rgba(74,222,128,0.15);
+    border-radius: var(--radius); padding: 14px 20px; margin: 20px 0;
+    color: var(--text2); font-size: 0.9rem; line-height: 1.6;
+  }
+
+  /* FOOTER UPGRADE */
+  .footer-enhanced {
+    background: var(--bg2); border-top: 1px solid var(--border);
+    padding: 60px 40px 36px;
+  }
+
+  .footer-inner {
+    max-width: 1280px; margin: 0 auto;
+    display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 48px;
+  }
+
+  @media (max-width: 900px) {
+    .footer-inner { grid-template-columns: 1fr; gap: 32px; }
+  }
+
+  .footer-brand-name {
+    font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800;
+    color: var(--accent); display: flex; align-items: center; gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .footer-brand-desc {
+    color: var(--text2); font-size: 0.85rem; line-height: 1.7; max-width: 340px;
+    margin-bottom: 16px;
+  }
+
+  .footer-col-title {
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem;
+    color: var(--text); letter-spacing: 0.05em; margin-bottom: 16px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+
+  .footer-col-item {
+    color: var(--text2); font-size: 0.82rem; line-height: 1.6;
+    display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px;
+  }
+
+  .footer-divider {
+    height: 1px; background: var(--border);
+    max-width: 1280px; margin: 36px auto 24px;
+  }
+
+  .footer-bottom {
+    max-width: 1280px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px;
+  }
+
+  .footer-bottom-text {
+    color: var(--text3); font-size: 0.78rem; font-family: 'DM Mono', monospace;
+  }
+
+  .footer-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  @keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+
+  .pts-anim {
+    animation: fadeUp 0.4s ease;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="scrollTo('#hero')">🌿 <span>Eco</span>Verse</div>
+  <div class="nav-links">
+    <a href="#data">Data</a>
+    <a href="#learn">Learn</a>
+    <a href="#games" style="color:var(--accent);font-weight:600;">🎮 Games</a>
+    <a href="#immersive">Immersive</a>
+    <a href="#challenges">Challenges</a>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#presentation">Present</a>
+    <a href="#social">Awareness</a>
+  </div>
+  <div class="nav-auth" id="nav-auth">
+    <button class="btn btn-ghost" onclick="openModal('login')">Sign In</button>
+    <button class="btn btn-primary" onclick="openModal('signup')">Join Now</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-badge">🌍 CA1 Environmental Platform · Air Pollution Crisis</div>
+      <h1 class="hero-title">
+        The Air We Breathe<br>Is <span class="danger-text">Killing</span> Us<br>
+        <span class="highlight">Act Now.</span>
+      </h1>
+      <p class="hero-sub">
+        India accounts for 39 of the world's 40 most polluted cities. EcoVerse is a research-driven platform to educate, engage, and activate real change through data, interaction, and awareness.
+      </p>
+      <div class="hero-cta">
+        <button class="btn btn-primary" onclick="scrollTo('#data')">📊 Explore Data</button>
+        <button class="btn btn-ghost" onclick="scrollTo('#learn')">🎮 Take Quiz</button>
+        <button class="btn btn-ghost" onclick="scrollTo('#presentation')">🎥 View Presentation</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="hero-stat-num danger">7M</span>
+          <span class="hero-stat-label">Deaths/year from air pollution globally (WHO)</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-num danger">1.67M</span>
+          <span class="hero-stat-label">Deaths/year in India from air pollution (Lancet 2023)</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-num">9/10</span>
+          <span class="hero-stat-label">People breathe air exceeding WHO PM2.5 limits</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <div class="scroll-dot"></div>
+    scroll to explore
+  </div>
+</section>
+
+<!-- DATA SECTION -->
+<section id="data" class="section-wrap">
+  <div class="container">
+    <div class="section-label">Research & Statistics</div>
+    <h2 class="section-title">Real Data. Real Crisis.</h2>
+    <p class="section-desc">All statistics sourced from WHO, CPCB, IQAir World Air Quality Report 2023, Lancet Planetary Health, and NITI Aayog.</p>
+
+    <div style="margin-top: 40px;">
+      <div class="alert-banner anim-in">
+        <div class="alert-icon">🚨</div>
+        <div class="alert-content">
+          <strong>India Alert: 39 of 40 Most Polluted Cities Are Indian (IQAir 2023)</strong>
+          <p>Begusarai (Bihar) ranked as the most polluted city globally with an average PM2.5 of 118.9 µg/m³ — nearly 24× the WHO safe limit of 5 µg/m³. Delhi's annual average stood at 92.6 µg/m³.</p>
+        </div>
+      </div>
+
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('charts','aqi-trends')">AQI Trends</button>
+        <button class="tab-btn" onclick="switchTab('charts','pollutants')">Pollutants</button>
+        <button class="tab-btn" onclick="switchTab('charts','health')">Health Impact</button>
+        <button class="tab-btn" onclick="switchTab('charts','cities')">City Comparison</button>
+        <button class="tab-btn" onclick="switchTab('charts','sources')">Sources</button>
+      </div>
+
+      <div id="charts-aqi-trends" class="tab-panel active">
+        <div class="grid-2">
+          <div class="chart-wrap anim-in">
+            <div class="chart-title">Delhi AQI Annual Average (2015–2023)</div>
+            <div class="chart-sub">PM2.5 µg/m³ · Source: CPCB India</div>
+            <canvas id="chart-delhi-aqi"></canvas>
+            <div class="data-source">📎 Central Pollution Control Board (CPCB) Annual Reports 2015–2023</div>
+          </div>
+          <div class="chart-wrap anim-in">
+            <div class="chart-title">Global CO₂ Concentration (ppm) 1980–2023</div>
+            <div class="chart-sub">Atmospheric CO₂ · Source: NOAA</div>
+            <canvas id="chart-co2"></canvas>
+            <div class="data-source">📎 NOAA Global Monitoring Laboratory, Mauna Loa Observatory</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="charts-pollutants" class="tab-panel">
+        <div class="grid-2">
+          <div class="chart-wrap anim-in">
+            <div class="chart-title">PM2.5 Levels: India's Major Cities (2023)</div>
+            <div class="chart-sub">Annual mean PM2.5 µg/m³ · WHO safe limit: 5 µg/m³</div>
+            <canvas id="chart-pm25-cities"></canvas>
+            <div class="data-source">📎 IQAir World Air Quality Report 2023</div>
+          </div>
+          <div class="chart-wrap anim-in">
+            <div class="chart-title">India Air Pollutant Distribution by Type</div>
+            <div class="chart-sub">Relative contribution to air pollution burden</div>
+            <canvas id="chart-pollutant-types"></canvas>
+            <div class="data-source">📎 CPCB Source Apportionment Study 2023</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="charts-health" class="tab-panel">
+        <div class="grid-2">
+          <div class="chart-wrap anim-in">
+            <div class="chart-title">Disease Burden from Air Pollution — India (Deaths in Thousands)</div>
+            <div class="chart-sub">By disease category · Source: IHME Global Burden of Disease 2023</div>
+            <canvas id="chart-disease"></canvas>
+            <div class="data-source">📎 Institute for Health Metrics and Evaluation (IHME), 2023</div>
+          </div>
+          <div class="chart-wrap anim-in">
+            <div class="chart-title">Premature Deaths vs AQI — Global Comparison</div>
+            <div class="chart-sub">Top countries by air-pollution-related mortality</div>
+            <canvas id="chart-global-deaths"></canvas>
+            <div class="data-source">📎 WHO Global Health Observatory, 2023</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="charts-cities" class="tab-panel">
+        <div class="chart-wrap anim-in" style="max-width:100%">
+          <div class="chart-title">World's Most Polluted Cities — PM2.5 Annual Mean 2023 (µg/m³)</div>
+          <div class="chart-sub">WHO safe limit: 5 µg/m³ | All top 10 cities are Indian except Lahore (Pakistan)</div>
+          <canvas id="chart-top-cities" style="max-height:340px"></canvas>
+          <div class="data-source">📎 IQAir World Air Quality Report 2023</div>
+        </div>
+
+        <div style="margin-top: 24px;">
+          <div class="chart-title" style="margin-bottom:16px;">India vs Global Average PM2.5 Levels</div>
+          <table>
+            <thead>
+              <tr>
+                <th>City/Region</th>
+                <th>PM2.5 (µg/m³)</th>
+                <th>× WHO Limit</th>
+                <th>Risk Level</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Begusarai, Bihar</td><td class="danger">118.9</td><td class="danger">23.8×</td><td><span class="badge badge-red">Hazardous</span></td></tr>
+              <tr><td>Guwahati, Assam</td><td class="danger">105.4</td><td class="danger">21.1×</td><td><span class="badge badge-red">Hazardous</span></td></tr>
+              <tr><td>Delhi NCR</td><td class="danger">92.6</td><td class="danger">18.5×</td><td><span class="badge badge-red">Hazardous</span></td></tr>
+              <tr><td>Mumbai</td><td style="color:var(--warn)">46.4</td><td style="color:var(--warn)">9.3×</td><td><span class="badge badge-orange">Very Unhealthy</span></td></tr>
+              <tr><td>London, UK</td><td class="highlight">9.8</td><td class="highlight">1.96×</td><td><span class="badge badge-green">Moderate</span></td></tr>
+              <tr><td>WHO Safe Limit</td><td class="highlight">5.0</td><td class="highlight">1.0×</td><td><span class="badge badge-green">Safe</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="charts-sources" class="tab-panel">
+        <div class="grid-2">
+          <div class="chart-wrap anim-in">
+            <div class="chart-title">Sources of PM2.5 in Delhi (% contribution)</div>
+            <div class="chart-sub">Source Apportionment Study · CPCB + IIT Delhi 2023</div>
+            <canvas id="chart-delhi-sources"></canvas>
+            <div class="data-source">📎 IIT Delhi / CPCB Source Apportionment Report, 2023</div>
+          </div>
+          <div class="chart-wrap anim-in">
+            <div class="chart-title">Seasonal AQI Variation — Delhi (2023)</div>
+            <div class="chart-sub">Monthly average AQI readings showing winter spike</div>
+            <canvas id="chart-seasonal"></canvas>
+            <div class="data-source">📎 CPCB Real-time Monitoring Data, 2023</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CAUSES, IMPACTS, SOLUTIONS -->
+<section id="research" class="section-wrap" style="background: var(--bg2); padding-top: 60px; padding-bottom: 60px;">
+  <div class="container">
+    <div class="section-label">Research-Based Content</div>
+    <h2 class="section-title">Causes · Impacts · Solutions</h2>
+
+    <div class="tab-bar" style="margin-top:32px">
+      <button class="tab-btn active" onclick="switchTab('research','causes')">🔥 Causes</button>
+      <button class="tab-btn" onclick="switchTab('research','impacts')">⚠️ Impacts</button>
+      <button class="tab-btn" onclick="switchTab('research','solutions')">💡 Solutions</button>
+      <button class="tab-btn" onclick="switchTab('research','govt')">🏛️ Govt Initiatives</button>
+      <button class="tab-btn" onclick="switchTab('research','casestudies')">📋 Case Studies</button>
+    </div>
+
+    <div id="research-causes" class="tab-panel active">
+      <div class="card-grid">
+        <div class="card anim-in">
+          <div style="font-size:2rem; margin-bottom:14px;">🏭</div>
+          <h3 style="margin-bottom:10px;">Industrial Emissions</h3>
+          <p style="color:var(--text2);font-size:0.88rem;line-height:1.7;">Thermal power plants, steel mills, brick kilns, and chemical industries account for <strong style="color:var(--accent)">51%</strong> of PM2.5 in India. Many operate on coal and don't meet emission standards. India has ~200 GW of coal power capacity.</p>
+          <div class="divider"></div>
+          <div class="data-source">📎 CPCB Source Apportionment, 2023</div>
+        </div>
+        <div class="card anim-in">
+          <div style="font-size:2rem; margin-bottom:14px;">🚗</div>
+          <h3 style="margin-bottom:10px;">Vehicle Emissions</h3>
+          <p style="color:var(--text2);font-size:0.88rem;line-height:1.7;">India has over <strong style="color:var(--accent)">340 million</strong> registered vehicles. Delhi alone contributes <strong style="color:var(--danger)">28%</strong> of PM2.5 from vehicular exhaust. Millions of 2-wheelers still use BS4 or older engines.</p>
+          <div class="divider"></div>
+          <div class="data-source">📎 Ministry of Road Transport, 2023</div>
+        </div>
+        <div class="card anim-in">
+          <div style="font-size:2rem; margin-bottom:14px;">🌾</div>
+          <h3 style="margin-bottom:10px;">Crop Burning (Stubble)</h3>
+          <p style="color:var(--text2);font-size:0.88rem;line-height:1.7;">Punjab and Haryana farmers burn <strong style="color:var(--danger)">23 million tonnes</strong> of paddy residue annually. In Oct–Nov, this contributes <strong style="color:var(--danger)">40–60%</strong> of Delhi's PM2.5 — creating the infamous "smoke season".</p>
+          <div class="divider"></div>
+          <div class="data-source">📎 SAFAR, Ministry of Earth Sciences, 2023</div>
+        </div>
+        <div class="card anim-in">
+          <div style="font-size:2rem; margin-bottom:14px;">🧱</div>
+          <h3 style="margin-bottom:10px;">Construction Dust</h3>
+          <p style="color:var(--text2);font-size:0.88rem;line-height:1.7;">India's booming construction sector adds <strong style="color:var(--accent)">30%</strong> of coarse particulate matter in cities. Road dust re-suspension and construction sites with poor dust management worsen urban air quality significantly.</p>
+          <div class="divider"></div>
+          <div class="data-source">📎 TERI Study on Urban Dust, 2022</div>
+        </div>
+        <div class="card anim-in">
+          <div style="font-size:2rem; margin-bottom:14px;">🔥</div>
+          <h3 style="margin-bottom:10px;">Biomass Burning</h3>
+          <p style="color:var(--text2);font-size:0.88rem;line-height:1.7;">Over <strong style="color:var(--accent)">700 million</strong> Indians still rely on solid biomass (wood, dung, coal) for cooking. Indoor air pollution from this kills an estimated <strong style="color:var(--danger)">480,000</strong> people in India annually, mostly women and children.</p>
+          <div class="divider"></div>
+          <div class="data-source">📎 WHO Household Air Pollution Report, 2023</div>
+        </div>
+        <div class="card anim-in">
+          <div style="font-size:2rem; margin-bottom:14px;">🌡️</div>
+          <h3 style="margin-bottom:10px;">Meteorological Factors</h3>
+          <p style="color:var(--text2);font-size:0.88rem;line-height:1.7;">Temperature inversions, low wind speed, and high humidity in winter trap pollutants near the ground — creating Delhi's toxic "smog bowl". Climate change is making inversions more frequent and severe.</p>
+          <div class="divider"></div>
+          <div class="data-source">📎 IMD / SAFAR Analysis, 2023</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="research-impacts" class="tab-panel">
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-bottom:20px; font-size:1.3rem;">Health Impacts</h3>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="card" style="padding:18px 22px;">
+              <div class="flex gap-12 items-center" style="margin-bottom:10px;">
+                <span style="font-size:1.3rem;">🫁</span>
+                <strong>Respiratory Diseases</strong>
+              </div>
+              <p style="color:var(--text2);font-size:0.85rem;line-height:1.6;">PM2.5 penetrates deep into lungs. India has 55 million COPD patients — 2nd highest globally. 44% increase in asthma hospitalizations in Delhi from 2018–2022.</p>
+              <div style="margin-top:10px;">
+                <div class="progress-bar">
+                  <div class="progress-fill danger" style="width:88%"></div>
+                </div>
+                <div style="color:var(--text3);font-size:0.75rem;margin-top:5px;">Risk level: 88%</div>
+              </div>
+            </div>
+            <div class="card" style="padding:18px 22px;">
+              <div class="flex gap-12 items-center" style="margin-bottom:10px;">
+                <span style="font-size:1.3rem;">❤️</span>
+                <strong>Cardiovascular Disease</strong>
+              </div>
+              <p style="color:var(--text2);font-size:0.85rem;line-height:1.6;">Long-term PM2.5 exposure causes arterial inflammation. Air pollution causes 26% of all ischemic heart disease deaths in India — 500,000+ annually.</p>
+              <div style="margin-top:10px;">
+                <div class="progress-bar">
+                  <div class="progress-fill danger" style="width:76%"></div>
+                </div>
+                <div style="color:var(--text3);font-size:0.75rem;margin-top:5px;">Risk level: 76%</div>
+              </div>
+            </div>
+            <div class="card" style="padding:18px 22px;">
+              <div class="flex gap-12 items-center" style="margin-bottom:10px;">
+                <span style="font-size:1.3rem;">🧠</span>
+                <strong>Cognitive Decline & Children</strong>
+              </div>
+              <p style="color:var(--text2);font-size:0.85rem;line-height:1.6;">Children in Delhi have 30–40% reduced lung capacity compared to WHO norms. A 2020 Lancet study found 5-point IQ reduction in children raised in high-PM2.5 areas.</p>
+              <div style="margin-top:10px;">
+                <div class="progress-bar">
+                  <div class="progress-fill warn" style="width:65%"></div>
+                </div>
+                <div style="color:var(--text3);font-size:0.75rem;margin-top:5px;">Risk level: 65%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3 style="margin-bottom:20px; font-size:1.3rem;">Economic & Environmental Impacts</h3>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="card" style="padding:18px 22px;">
+              <div class="flex gap-12 items-center" style="margin-bottom:10px;">
+                <span style="font-size:1.3rem;">💰</span>
+                <strong>Economic Loss</strong>
+              </div>
+              <p style="color:var(--text2);font-size:0.85rem;line-height:1.6;">Air pollution costs India <strong style="color:var(--danger)">₹10.7 lakh crore ($132 billion)</strong> annually in lost productivity, healthcare costs, and reduced life expectancy — equivalent to 5.4% of GDP (World Bank 2022).</p>
+            </div>
+            <div class="card" style="padding:18px 22px;">
+              <div class="flex gap-12 items-center" style="margin-bottom:10px;">
+                <span style="font-size:1.3rem;">🌾</span>
+                <strong>Agriculture Damage</strong>
+              </div>
+              <p style="color:var(--text2);font-size:0.85rem;line-height:1.6;">Ground-level ozone from pollution reduces wheat yield by <strong style="color:var(--danger)">36%</strong> and rice yield by <strong style="color:var(--danger)">26%</strong> in Punjab and UP — threatening food security for 1.4 billion people.</p>
+            </div>
+            <div class="card" style="padding:18px 22px;">
+              <div class="flex gap-12 items-center" style="margin-bottom:10px;">
+                <span style="font-size:1.3rem;">⛅</span>
+                <strong>Climate Feedback Loop</strong>
+              </div>
+              <p style="color:var(--text2);font-size:0.85rem;line-height:1.6;">Black carbon (soot) from Indian sources is accelerating melting of Himalayan glaciers at <strong style="color:var(--danger)">70 cm/year</strong>. This threatens the freshwater supply for 600+ million people in South Asia.</p>
+            </div>
+            <div class="card" style="padding:18px 22px;">
+              <div class="flex gap-12 items-center" style="margin-bottom:10px;">
+                <span style="font-size:1.3rem;">👁️</span>
+                <strong>Life Years Lost</strong>
+              </div>
+              <p style="color:var(--text2);font-size:0.85rem;line-height:1.6;">AQLI (University of Chicago) estimates residents of Delhi lose <strong style="color:var(--danger)">11.9 years</strong> of life expectancy compared to living in air meeting WHO standards.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="research-solutions" class="tab-panel">
+      <div class="card-grid">
+        <div class="card anim-in">
+          <div style="font-size:2rem;margin-bottom:12px;">⚡</div>
+          <h3 style="color:var(--accent);margin-bottom:10px;">Renewable Energy Transition</h3>
+          <p style="color:var(--text2);font-size:0.87rem;line-height:1.7;">India aims for <strong>500 GW</strong> renewable capacity by 2030. Solar costs have dropped 89% since 2010. Replacing coal with solar/wind would eliminate ~51% of industrial pollution. MNRE targets 50% electricity from non-fossil by 2030.</p>
+        </div>
+        <div class="card anim-in">
+          <div style="font-size:2rem;margin-bottom:12px;">🚌</div>
+          <h3 style="color:var(--accent);margin-bottom:10px;">Electric Public Transport</h3>
+          <p style="color:var(--text2);font-size:0.87rem;line-height:1.7;">Delhi's Metro saves 630,000 tonnes of CO₂ annually. India aims for 30% EV penetration by 2030 under FAME-II scheme (₹10,000 crore). Replacing 10% of Delhi's vehicles with EVs would cut PM2.5 by 15%.</p>
+        </div>
+        <div class="card anim-in">
+          <div style="font-size:2rem;margin-bottom:12px;">🌱</div>
+          <h3 style="color:var(--accent);margin-bottom:10px;">Happy Seeder Technology</h3>
+          <p style="color:var(--text2);font-size:0.87rem;line-height:1.7;">The "Happy Seeder" machine sows wheat without burning paddy residue. If 100% adoption is achieved in Punjab+Haryana, Delhi's winter PM2.5 could drop by 40–60%. Govt subsidy: 50% cost coverage under Crop Residue Mgmt scheme.</p>
+        </div>
+        <div class="card anim-in">
+          <div style="font-size:2rem;margin-bottom:12px;">🏭</div>
+          <h3 style="color:var(--accent);margin-bottom:10px;">Industrial Emission Standards</h3>
+          <p style="color:var(--text2);font-size:0.87rem;line-height:1.7;">Upgrading coal plants to ultra-supercritical technology cuts SO₂ by 40% and NOx by 35%. India's new emission norms (2021) mandate FGD installation in all 537 coal plants. Only 12% compliant as of 2023 — enforcement is critical.</p>
+        </div>
+        <div class="card anim-in">
+          <div style="font-size:2rem;margin-bottom:12px;">🍳</div>
+          <h3 style="color:var(--accent);margin-bottom:10px;">PM Ujjwala Yojana (Clean Cooking)</h3>
+          <p style="color:var(--text2);font-size:0.87'm;line-height:1.7;">Provided LPG connections to 96 million BPL households, reducing indoor air pollution significantly. WHO estimates clean cooking fuel for all Indians would prevent 480,000 indoor-pollution deaths annually. Phase 2 targets remaining households.</p>
+        </div>
+        <div class="card anim-in">
+          <div style="font-size:2rem;margin-bottom:12px;">🌳</div>
+          <h3 style="color:var(--accent);margin-bottom:10px;">Urban Green Infrastructure</h3>
+          <p style="color:var(--text2);font-size:0.87rem;line-height:1.7;">A single mature tree absorbs 21 kg CO₂/year and reduces local PM10 by up to 15%. India's National Mission for Green India targets 5 million hectares of reforestation. Delhi's forest cover grew from 20% to 23% between 2013–2021.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="research-govt" class="tab-panel">
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="alert-banner" style="background:rgba(74,222,128,0.05);border-color:rgba(74,222,128,0.2);">
+          <div class="alert-icon">🏛️</div>
+          <div class="alert-content">
+            <strong style="color:var(--accent)">India's National Clean Air Programme (NCAP) – 2019</strong>
+            <p>Target: 20–30% reduction in PM10 & PM2.5 levels in 132 non-attainment cities by 2024. Budget: ₹4,500 crore allocated. Progress: 95 cities showed improvement; 51 met targets by 2022.</p>
+          </div>
+        </div>
+        <div class="card-grid">
+          <div class="card">
+            <h4 style="color:var(--accent);margin-bottom:10px;">GRADED RESPONSE ACTION PLAN (GRAP)</h4>
+            <p style="color:var(--text2);font-size:0.85rem;line-height:1.7;">Emergency pollution control system for Delhi-NCR. 4 stages triggered at AQI 200, 300, 400, 450. Includes halting construction, banning diesel trucks, odd-even vehicle scheme.</p>
+            <div class="badge badge-green" style="margin-top:10px;">Active since 2017</div>
+          </div>
+          <div class="card">
+            <h4 style="color:var(--accent);margin-bottom:10px;">BS-VI EMISSION STANDARDS</h4>
+            <p style="color:var(--text2);font-size:0.85rem;line-height:1.7;">India leapfrogged from BS-IV to BS-VI in April 2020, skipping BS-V entirely. Equivalent to Euro-6 standards. Reduces PM from vehicles by 80% and NOx by 68% compared to BS-IV.</p>
+            <div class="badge badge-green" style="margin-top:10px;">Implemented April 2020</div>
+          </div>
+          <div class="card">
+            <h4 style="color:var(--accent);margin-bottom:10px;">COMMISSION FOR AIR QUALITY MGMT (CAQM)</h4>
+            <p style="color:var(--text2);font-size:0.85rem;line-height:1.7;">Statutory body established 2021 for Delhi-NCR. Has powers to shut industries, levy fines, direct state govts. Fines of up to ₹1 crore and 5 years jail for violations.</p>
+            <div class="badge badge-orange" style="margin-top:10px;">Enforcement ongoing</div>
+          </div>
+          <div class="card">
+            <h4 style="color:var(--accent);margin-bottom:10px;">NATIONAL ELECTRIC MOBILITY MISSION (FAME-II)</h4>
+            <p style="color:var(--text2);font-size:0.85rem;line-height:1.7;">₹10,000 crore scheme to promote EV adoption. Subsidizes 7,090 e-buses, 5 lakh 3-wheelers, 55,000 4-wheelers. 2,877 EV charging stations funded across 68 cities.</p>
+            <div class="badge badge-green" style="margin-top:10px;">Budget 2023–24 extended</div>
+          </div>
+          <div class="card">
+            <h4 style="color:var(--accent);margin-bottom:10px;">SMOG TOWER (CONNAUGHT PLACE, DELHI)</h4>
+            <p style="color:var(--text2);font-size:0.85rem;line-height:1.7;">India's first pilot smog tower (24m height, 40 fans) installed 2021. Filters 1,000 m³/s of air. IIT Bombay study: reduced PM2.5 by 17–80% within 500m radius. Controversial cost vs. benefit.</p>
+            <div class="badge badge-orange" style="margin-top:10px;">Pilot under evaluation</div>
+          </div>
+          <div class="card">
+            <h4 style="color:var(--accent);margin-bottom:10px;">CROP RESIDUE MANAGEMENT SCHEME</h4>
+            <p style="color:var(--text2);font-size:0.85rem;line-height:1.7;">₹3,062 crore to provide Happy Seeder & other machinery to farmers at 50% subsidy. Target: Zero burning in Punjab, Haryana, UP by 2025. Satellite monitoring for compliance.</p>
+            <div class="badge badge-orange" style="margin-top:10px;">Partial compliance 2023</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="research-casestudies" class="tab-panel">
+      <div class="case-grid">
+        <div class="card anim-in">
+          <div class="slide-tag casestudy">India Case Study</div>
+          <h3 style="margin-bottom:12px;">Delhi's 2023 Smog Emergency</h3>
+          <p style="color:var(--text2);font-size:0.875rem;line-height:1.75;">
+            In November 2023, Delhi's AQI crossed <strong style="color:var(--danger)">460 (Severe+)</strong> for 10 consecutive days. Schools closed for 12 days. Construction halted. Diesel trucks banned. Odd-even scheme activated. Despite GRAP Stage-4 measures, PM2.5 peaked at <strong style="color:var(--danger)">350+ µg/m³</strong> — 70× the WHO limit. An estimated 1,200 additional hospital admissions were recorded in 7 days. The crisis revealed the inadequacy of emergency measures without addressing root causes.
+          </p>
+          <div class="divider"></div>
+          <div class="flex gap-12" style="flex-wrap:wrap;">
+            <span class="badge badge-red">AQI: 460+</span>
+            <span class="badge badge-orange">10-day crisis</span>
+            <span class="badge badge-red">Schools closed</span>
+          </div>
+        </div>
+        <div class="card anim-in">
+          <div class="slide-tag casestudy">Global Case Study</div>
+          <h3 style="margin-bottom:12px;">Beijing's Air Quality Turnaround</h3>
+          <p style="color:var(--text2);font-size:0.875rem;line-height:1.75;">
+            Beijing reduced PM2.5 by <strong style="color:var(--accent)">55%</strong> from 89.5 µg/m³ (2013) to 33 µg/m³ (2023) through aggressive policy. Key measures: shut down all 4 coal plants in city limits, mandate natural gas for heating, retire 3.6 million pre-2005 vehicles, move heavy industry out of Beijing. Investment: $277 billion over 10 years. Lesson: Coordinated government action at massive scale can achieve rapid results — but requires political will and financial commitment India must match.
+          </p>
+          <div class="divider"></div>
+          <div class="flex gap-12" style="flex-wrap:wrap;">
+            <span class="badge badge-green">55% reduction</span>
+            <span class="badge badge-green">$277B invested</span>
+            <span class="badge badge-green">10 years</span>
+          </div>
+        </div>
+        <div class="card anim-in">
+          <div class="slide-tag casestudy">India Success</div>
+          <h3 style="margin-bottom:12px;">Pune's Air Action Plan</h3>
+          <p style="color:var(--text2);font-size:0.875rem;line-height:1.75;">
+            Pune achieved <strong style="color:var(--accent)">22% reduction</strong> in PM10 between 2018–2023 through mechanized road sweeping, EV bus fleet expansion, and strict construction dust norms. City deployed 56 real-time air quality monitors, 42 anti-smog guns, and 200 water sprinklers. Example of a Tier-1 Indian city showing measurable improvement through consistent municipal-level action without waiting for national policy.
+          </p>
+          <div class="divider"></div>
+          <div class="flex gap-12" style="flex-wrap:wrap;">
+            <span class="badge badge-green">22% PM10 down</span>
+            <span class="badge badge-green">56 monitors</span>
+            <span class="badge badge-green">Best practices</span>
+          </div>
+        </div>
+        <div class="card anim-in">
+          <div class="slide-tag casestudy">Global Alert</div>
+          <h3 style="margin-bottom:12px;">London's Great Smog (1952) — History's Warning</h3>
+          <p style="color:var(--text2);font-size:0.875rem;line-height:1.75;">
+            In December 1952, London experienced 5 days of toxic smog from coal burning and cold weather. <strong style="color:var(--danger)">12,000 people died</strong> immediately; 100,000 fell ill. It triggered the UK Clean Air Act 1956 — the world's first major air quality law. This is what happens when action is delayed. India's situation in Delhi in 2023 mirrors pre-1952 London in PM2.5 severity. The lesson: legislation must come before lives are lost en masse.
+          </p>
+          <div class="divider"></div>
+          <div class="flex gap-12" style="flex-wrap:wrap;">
+            <span class="badge badge-red">12,000 deaths</span>
+            <span class="badge badge-orange">Historic warning</span>
+            <span class="badge badge-green">Led to Clean Air Act</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTERACTIVE LEARNING -->
+<section id="learn" class="section-wrap">
+  <div class="container">
+    <div class="section-label">Interactive Learning</div>
+    <h2 class="section-title">Test Your Knowledge</h2>
+
+    <div class="tab-bar" style="margin-top: 32px;">
+      <button class="tab-btn active" onclick="switchTab('learn','quiz')">🧠 Quiz</button>
+      <button class="tab-btn" onclick="switchTab('learn','scenario')">🌐 Scenario</button>
+    </div>
+
+    <div id="learn-quiz" class="tab-panel active">
+      <div id="quiz-container" style="max-width:700px;">
+        <div style="margin-bottom:24px;">
+          <div class="flex justify-between" style="margin-bottom:8px;">
+            <span style="color:var(--text2);font-size:0.85rem;" id="quiz-progress-label">Question 1 of 10</span>
+            <span style="color:var(--accent);font-size:0.85rem;font-family:'DM Mono',monospace;" id="quiz-score-label">Score: 0</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="quiz-progress" style="width:10%"></div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:20px;" id="quiz-question-card">
+          <div style="color:var(--text3);font-size:0.75rem;font-family:'DM Mono',monospace;margin-bottom:12px;" id="quiz-topic">Air Pollution Basics</div>
+          <h3 id="quiz-q" style="font-size:1.1rem;line-height:1.6;margin-bottom:24px;">Loading question...</h3>
+          <div id="quiz-options"></div>
+          <div id="quiz-explanation" style="display:none;margin-top:14px;padding:14px 18px;background:rgba(74,222,128,0.05);border-radius:var(--radius);border-left:3px solid var(--accent);">
+            <strong style="color:var(--accent);">Explanation:</strong>
+            <p id="quiz-exp-text" style="color:var(--text2);font-size:0.85rem;margin-top:6px;line-height:1.6;"></p>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;">
+          <button class="btn btn-primary" id="quiz-next-btn" onclick="nextQuestion()" style="display:none;">Next →</button>
+          <div id="quiz-feedback" style="color:var(--text2);font-size:0.85rem;"></div>
+        </div>
+        <div id="quiz-result" style="display:none;text-align:center;padding:40px;">
+          <div style="font-size:3rem;margin-bottom:16px;" id="quiz-result-icon">🏆</div>
+          <h3 id="quiz-result-title" style="font-size:1.6rem;margin-bottom:8px;">Quiz Complete!</h3>
+          <p id="quiz-result-msg" style="color:var(--text2);margin-bottom:28px;"></p>
+          <div class="score-ring" style="margin:0 auto 28px; --pct:0;" id="quiz-score-ring">
+            <div class="score-ring-inner" id="quiz-score-display">0/10</div>
+          </div>
+          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="restartQuiz()">Try Again</button>
+            <button class="btn btn-ghost" onclick="generateCertificate()">🏅 Get Certificate</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="learn-scenario" class="tab-panel">
+      <div style="max-width:700px;">
+        <div id="scenario-container">
+          <div class="card" style="margin-bottom:20px;">
+            <div class="slide-tag causes" style="margin-bottom:16px;">🌐 Scenario Decision</div>
+            <h3 id="scenario-title" style="font-size:1.15rem;margin-bottom:12px;line-height:1.5;">Loading scenario...</h3>
+            <p id="scenario-desc" style="color:var(--text2);font-size:0.9rem;line-height:1.75;margin-bottom:24px;"></p>
+            <div id="scenario-choices"></div>
+          </div>
+          <div id="scenario-result" style="display:none;" class="card">
+            <h4 id="scenario-result-title" style="margin-bottom:10px;"></h4>
+            <p id="scenario-result-desc" style="color:var(--text2);font-size:0.9rem;line-height:1.7;margin-bottom:16px;"></p>
+            <div id="scenario-impact" style="font-family:'DM Mono',monospace;font-size:0.8rem;padding:12px 16px;background:var(--bg3);border-radius:var(--radius);"></div>
+            <button class="btn btn-ghost" onclick="nextScenario()" style="margin-top:16px;">Next Scenario →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== GAMES SECTION ======== -->
+<section id="games" class="section-wrap" style="background:var(--bg2);">
+  <div class="container">
+    <div class="section-label">🎮 Interactive Games</div>
+    <h2 class="section-title">Learn While You Play</h2>
+    <p class="section-desc">Three fully interactive mini-games to test and reinforce your environmental knowledge. Earn Eco Points as you play!</p>
+
+    <div style="display:flex;align-items:center;gap:14px;margin-top:20px;flex-wrap:wrap;">
+      <div class="pts-display">🌿 <span id="games-total-pts">0</span> Game Points</div>
+      <div id="games-badge-display" style="color:var(--text2);font-size:0.85rem;"></div>
+    </div>
+
+    <!-- GAME CARDS OVERVIEW -->
+    <div class="games-grid anim-in" id="games-overview">
+      <div class="game-card" onclick="launchGame('timed-quiz')">
+        <div class="game-card-header">
+          <div class="game-icon">⏱️</div>
+          <div>
+            <h3 style="font-size:1.05rem;margin-bottom:6px;">Air Pollution Quiz</h3>
+            <span class="game-difficulty diff-medium">MEDIUM · Timed</span>
+          </div>
+        </div>
+        <div class="game-card-body">
+          <p style="color:var(--text2);font-size:0.85rem;line-height:1.65;margin-bottom:16px;">Answer 8 timed questions about air pollution. You have 20 seconds per question — race against the clock!</p>
+          <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text3);font-family:'DM Mono',monospace;">
+            <span>⏱ 20s/question</span>
+            <span>🌿 up to 80 pts</span>
+          </div>
+          <button class="btn btn-primary" style="width:100%;margin-top:16px;">▶ Play Now</button>
+        </div>
+      </div>
+
+      <div class="game-card" onclick="launchGame('waste-sort')">
+        <div class="game-card-header">
+          <div class="game-icon orange">♻️</div>
+          <div>
+            <h3 style="font-size:1.05rem;margin-bottom:6px;">Waste Segregation</h3>
+            <span class="game-difficulty diff-easy">EASY · Drag & Drop</span>
+          </div>
+        </div>
+        <div class="game-card-body">
+          <p style="color:var(--text2);font-size:0.85rem;line-height:1.65;margin-bottom:16px;">Drag waste items into the correct bins — Recyclable, Organic, Hazardous, or General. Sort them all correctly to win!</p>
+          <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text3);font-family:'DM Mono',monospace;">
+            <span>🖱 Drag & Drop</span>
+            <span>🌿 up to 60 pts</span>
+          </div>
+          <button class="btn btn-primary" style="width:100%;margin-top:16px;">▶ Play Now</button>
+        </div>
+      </div>
+
+      <div class="game-card" onclick="launchGame('eco-decision')">
+        <div class="game-card-header">
+          <div class="game-icon yellow">🌍</div>
+          <div>
+            <h3 style="font-size:1.05rem;margin-bottom:6px;">Eco Decision Maker</h3>
+            <span class="game-difficulty diff-hard">HARD · Scenario-Based</span>
+          </div>
+        </div>
+        <div class="game-card-body">
+          <p style="color:var(--text2);font-size:0.85rem;line-height:1.65;margin-bottom:16px;">You are a city mayor. Make 6 tough decisions that affect your city's air quality and population health. Choose wisely!</p>
+          <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text3);font-family:'DM Mono',monospace;">
+            <span>🏛 6 decisions</span>
+            <span>🌿 up to 120 pts</span>
+          </div>
+          <button class="btn btn-primary" style="width:100%;margin-top:16px;">▶ Play Now</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== TIMED QUIZ GAME ====== -->
+    <div id="game-timed-quiz" style="display:none;max-width:700px;margin-top:20px;" class="anim-in">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+        <button class="btn btn-ghost" onclick="exitGame()" style="padding:8px 16px;font-size:0.8rem;">← Back</button>
+        <h3 style="font-size:1.1rem;">⏱️ Timed Air Pollution Quiz</h3>
+      </div>
+
+      <div id="tqg-playing">
+        <div style="display:flex;gap:16px;align-items:center;margin-bottom:20px;flex-wrap:wrap;">
+          <div class="timer-ring" id="tqg-timer-ring">
+            <div class="timer-inner" id="tqg-timer-num">20</div>
+          </div>
+          <div style="flex:1;">
+            <div class="flex justify-between" style="margin-bottom:6px;">
+              <span style="font-size:0.82rem;color:var(--text2);" id="tqg-progress-label">Question 1 of 8</span>
+              <span style="font-size:0.82rem;color:var(--accent);font-family:'DM Mono',monospace;" id="tqg-score-label">Score: 0</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="tqg-progress" style="width:12.5%"></div></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div style="font-size:0.72rem;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:10px;" id="tqg-topic">Topic</div>
+          <h3 id="tqg-q" style="font-size:1.05rem;line-height:1.6;margin-bottom:20px;">Loading...</h3>
+          <div id="tqg-options"></div>
+          <div id="tqg-exp" style="display:none;margin-top:12px;padding:12px 16px;background:rgba(74,222,128,0.05);border-radius:var(--radius);border-left:3px solid var(--accent);">
+            <strong style="color:var(--accent);font-size:0.85rem;">Explanation:</strong>
+            <p id="tqg-exp-text" style="color:var(--text2);font-size:0.82rem;margin-top:5px;line-height:1.6;"></p>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="tqg-next" onclick="tqgNext()" style="display:none;">Next →</button>
+      </div>
+
+      <div id="tqg-result" style="display:none;" class="game-result-overlay">
+        <div style="font-size:3.5rem;" id="tqg-result-icon">🏆</div>
+        <div class="result-big-score" id="tqg-result-score">8/8</div>
+        <div style="color:var(--text2);margin-bottom:8px;font-size:1rem;" id="tqg-result-title">Quiz Complete!</div>
+        <div class="result-feedback" id="tqg-result-feedback"></div>
+        <div style="color:var(--accent);font-family:'DM Mono',monospace;font-size:0.9rem;margin-bottom:24px;" id="tqg-pts-earned"></div>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="startTimedQuiz()">🔄 Play Again</button>
+          <button class="btn btn-ghost" onclick="exitGame()">← All Games</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== WASTE SORTING GAME ====== -->
+    <div id="game-waste-sort" style="display:none;max-width:760px;margin-top:20px;" class="anim-in">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+        <button class="btn btn-ghost" onclick="exitGame()" style="padding:8px 16px;font-size:0.8rem;">← Back</button>
+        <h3 style="font-size:1.1rem;">♻️ Waste Segregation Challenge</h3>
+        <div style="margin-left:auto;font-family:'DM Mono',monospace;font-size:0.85rem;color:var(--accent);" id="ws-score-label">Score: 0</div>
+      </div>
+
+      <div id="ws-playing">
+        <p style="color:var(--text2);font-size:0.85rem;margin-bottom:16px;">🖱️ Drag each item from the <strong style="color:var(--text)">source area</strong> and drop it into the correct bin below.</p>
+
+        <div class="waste-source" id="ws-source" ondragover="event.preventDefault()" ondrop="wsDropSource(event)"></div>
+
+        <div class="waste-board">
+          <div class="waste-bin" id="ws-bin-recyclable" ondragover="wsDragOver(event,'recyclable')" ondragleave="wsDragLeave(event,'recyclable')" ondrop="wsDrop(event,'recyclable')">
+            <div style="font-size:1.8rem;">🔵</div>
+            <div class="waste-bin-label" style="color:#60a5fa;">Recyclable</div>
+            <div style="font-size:0.72rem;color:var(--text3);text-align:center;">Paper · Plastic · Metal · Glass</div>
+            <div class="waste-items" id="ws-bin-recyclable-items"></div>
+          </div>
+          <div class="waste-bin" id="ws-bin-organic" ondragover="wsDragOver(event,'organic')" ondragleave="wsDragLeave(event,'organic')" ondrop="wsDrop(event,'organic')">
+            <div style="font-size:1.8rem;">🟤</div>
+            <div class="waste-bin-label" style="color:#a78060;">Organic / Wet</div>
+            <div style="font-size:0.72rem;color:var(--text3);text-align:center;">Food waste · Garden waste</div>
+            <div class="waste-items" id="ws-bin-organic-items"></div>
+          </div>
+          <div class="waste-bin" id="ws-bin-hazardous" ondragover="wsDragOver(event,'hazardous')" ondragleave="wsDragLeave(event,'hazardous')" ondrop="wsDrop(event,'hazardous')">
+            <div style="font-size:1.8rem;">🔴</div>
+            <div class="waste-bin-label" style="color:var(--danger2);">Hazardous</div>
+            <div style="font-size:0.72rem;color:var(--text3);text-align:center;">Batteries · Chemicals · E-waste</div>
+            <div class="waste-items" id="ws-bin-hazardous-items"></div>
+          </div>
+          <div class="waste-bin" id="ws-bin-general" ondragover="wsDragOver(event,'general')" ondragleave="wsDragLeave(event,'general')" ondrop="wsDrop(event,'general')">
+            <div style="font-size:1.8rem;">⚫</div>
+            <div class="waste-bin-label" style="color:var(--text2);">General / Landfill</div>
+            <div style="font-size:0.72rem;color:var(--text3);text-align:center;">Non-recyclable mixed waste</div>
+            <div class="waste-items" id="ws-bin-general-items"></div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap;gap:10px;">
+          <div style="font-size:0.82rem;color:var(--text2);" id="ws-status">Sort all items to complete the challenge!</div>
+          <button class="btn btn-ghost" onclick="initWasteGame()" style="font-size:0.8rem;">🔄 Reset</button>
+        </div>
+      </div>
+
+      <div id="ws-result" style="display:none;" class="game-result-overlay">
+        <div style="font-size:3.5rem;" id="ws-result-icon">♻️</div>
+        <div class="result-big-score" id="ws-result-score">12/12</div>
+        <div style="color:var(--text2);margin-bottom:8px;" id="ws-result-title">Correctly Sorted!</div>
+        <div class="result-feedback" id="ws-result-feedback"></div>
+        <div style="color:var(--accent);font-family:'DM Mono',monospace;font-size:0.9rem;margin-bottom:24px;" id="ws-pts-earned"></div>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="initWasteGame()">🔄 Play Again</button>
+          <button class="btn btn-ghost" onclick="exitGame()">← All Games</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== ECO DECISION GAME ====== -->
+    <div id="game-eco-decision" style="display:none;max-width:700px;margin-top:20px;" class="anim-in">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+        <button class="btn btn-ghost" onclick="exitGame()" style="padding:8px 16px;font-size:0.8rem;">← Back</button>
+        <h3 style="font-size:1.1rem;">🌍 Eco Decision Maker</h3>
+        <div style="margin-left:auto;display:flex;gap:12px;flex-wrap:wrap;">
+          <span style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--text2);">Decision <span id="eco-q-num">1</span>/6</span>
+          <span style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--accent);" id="eco-score-label">Score: 0</span>
+        </div>
+      </div>
+
+      <div id="eco-playing">
+        <div style="margin-bottom:16px;">
+          <div style="display:flex;gap:20px;margin-bottom:12px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:120px;">
+              <div style="font-size:0.72rem;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:4px;">AIR QUALITY</div>
+              <div class="eco-score-bar"><div class="eco-score-fill" id="eco-bar-air" style="width:50%;"></div></div>
+            </div>
+            <div style="flex:1;min-width:120px;">
+              <div style="font-size:0.72rem;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:4px;">PUBLIC HEALTH</div>
+              <div class="eco-score-bar"><div class="eco-score-fill" id="eco-bar-health" style="width:50%;"></div></div>
+            </div>
+            <div style="flex:1;min-width:120px;">
+              <div style="font-size:0.72rem;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:4px;">ECONOMY</div>
+              <div class="eco-score-bar"><div class="eco-score-fill medium" id="eco-bar-economy" style="width:60%;"></div></div>
+            </div>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="eco-progress" style="width:16.6%"></div></div>
+        </div>
+
+        <div class="scenario-game-card" id="eco-scene-card">
+          <div style="font-size:0.72rem;color:var(--accent);font-family:'DM Mono',monospace;margin-bottom:10px;letter-spacing:0.1em;" id="eco-scene-tag">SCENARIO</div>
+          <h3 id="eco-scene-title" style="font-size:1.1rem;margin-bottom:10px;line-height:1.5;">Loading...</h3>
+          <p id="eco-scene-desc" style="color:var(--text2);font-size:0.88rem;line-height:1.7;margin-bottom:20px;"></p>
+          <div id="eco-options"></div>
+        </div>
+
+        <div id="eco-feedback" style="display:none;" class="card" style="padding:18px;">
+          <div style="font-size:1.2rem;margin-bottom:8px;" id="eco-fb-icon">✅</div>
+          <h4 id="eco-fb-title" style="margin-bottom:8px;"></h4>
+          <p id="eco-fb-desc" style="color:var(--text2);font-size:0.85rem;line-height:1.65;margin-bottom:16px;"></p>
+          <div id="eco-fb-impact" style="font-family:'DM Mono',monospace;font-size:0.78rem;padding:10px 14px;background:var(--bg3);border-radius:var(--radius);color:var(--text3);"></div>
+          <button class="btn btn-primary" onclick="ecoNext()" style="margin-top:16px;" id="eco-next-btn">Next Decision →</button>
+        </div>
+      </div>
+
+      <div id="eco-result" style="display:none;" class="game-result-overlay">
+        <div style="font-size:3.5rem;" id="eco-result-icon">🏛️</div>
+        <div class="result-big-score" id="eco-result-score">100</div>
+        <div style="color:var(--text2);margin-bottom:4px;">Eco Score</div>
+        <div style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;color:var(--text);margin-bottom:8px;" id="eco-result-title">Mayor's Report</div>
+        <div class="result-feedback" id="eco-result-feedback"></div>
+        <div style="color:var(--accent);font-family:'DM Mono',monospace;font-size:0.9rem;margin-bottom:24px;" id="eco-pts-earned"></div>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="startEcoDecision()">🔄 Play Again</button>
+          <button class="btn btn-ghost" onclick="exitGame()">← All Games</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACHIEVEMENTS -->
+    <div style="margin-top:48px;" class="anim-in">
+      <div class="section-label" style="margin-bottom:16px;">Achievements & Badges</div>
+      <div class="badge-shelf" id="achievements-shelf"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ======== END GAMES SECTION ======== -->
+
+<!-- IMMERSIVE -->
+<section id="immersive" class="section-wrap" style="background:var(--bg2);">
+  <div class="container">
+    <div class="section-label">360° Immersive Experience</div>
+    <h2 class="section-title">Experience the Difference</h2>
+    <p class="section-desc">Explore a 3D environment showing the contrast between a clean city and a polluted one. Interact with hotspots to learn key facts.</p>
+
+    <div style="margin-top:32px;">
+      <div class="flex gap-12 items-center" style="margin-bottom:16px;flex-wrap:wrap;">
+        <button class="btn btn-ghost" onclick="setImmersiveMode('clean')" id="btn-clean">🌿 Clean City</button>
+        <button class="btn btn-danger" onclick="setImmersiveMode('polluted')" id="btn-polluted">🌫️ Polluted City</button>
+        <button class="btn btn-ghost" onclick="setImmersiveMode('forest')" id="btn-forest">🌳 Forest</button>
+        <span style="color:var(--text3);font-size:0.8rem;margin-left:auto;">Click/drag to rotate · Scroll to zoom</span>
+      </div>
+      <div style="position:relative;">
+        <canvas id="immersive-canvas"></canvas>
+        <div class="hotspot-info" id="hotspot-info">
+          <strong id="hotspot-title"></strong>
+          <p id="hotspot-body" style="margin-top:6px;color:var(--text2);"></p>
+        </div>
+      </div>
+      <div id="immersive-label" style="text-align:center;margin-top:14px;color:var(--text2);font-size:0.85rem;font-family:'DM Mono',monospace;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ECO CHALLENGES -->
+<section id="challenges" class="section-wrap">
+  <div class="container">
+    <div class="section-label">Daily Eco Challenges</div>
+    <h2 class="section-title">Small Actions, Big Impact</h2>
+    <p class="section-desc">Complete daily challenges to earn Eco Points and track your personal environmental impact.</p>
+
+    <div class="grid-2" style="margin-top: 36px;">
+      <div>
+        <h3 style="margin-bottom:18px;font-size:1.1rem;">Today's Challenges</h3>
+        <div id="challenges-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:18px;font-size:1.1rem;">Your Impact Today</h3>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="dash-stat">
+            <div class="dash-stat-label">🌿 Eco Points Earned</div>
+            <div class="dash-stat-value" id="eco-points">0</div>
+            <div class="dash-stat-sub">of 350 available today</div>
+          </div>
+          <div class="dash-stat">
+            <div class="dash-stat-label">♻️ CO₂ Saved (Estimated)</div>
+            <div class="dash-stat-value" id="co2-saved">0g</div>
+            <div class="dash-stat-sub">Every gram counts</div>
+          </div>
+          <div class="dash-stat">
+            <div class="dash-stat-label">✅ Challenges Completed</div>
+            <div class="dash-stat-value" id="challenges-done">0/7</div>
+            <div class="dash-stat-sub">Complete all for bonus 100 pts</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="section-wrap" style="background:var(--bg2);">
+  <div class="container">
+    <div class="section-label">User Dashboard</div>
+    <h2 class="section-title">Your Progress</h2>
+
+    <div id="dashboard-login-msg" style="text-align:center;padding:60px 0;">
+      <div style="font-size:3rem;margin-bottom:16px;">🔐</div>
+      <h3 style="margin-bottom:10px;">Sign in to track your progress</h3>
+      <p style="color:var(--text2);margin-bottom:24px;font-size:0.9rem;">Create an account or sign in to access your full dashboard with quiz scores, challenge completion, and engagement analytics.</p>
+      <div style="display:flex;gap:12px;justify-content:center;">
+        <button class="btn btn-primary" onclick="openModal('signup')">Create Account</button>
+        <button class="btn btn-ghost" onclick="openModal('login')">Sign In</button>
+      </div>
+    </div>
+
+    <div id="dashboard-content" style="display:none;">
+      <div class="grid-3" style="margin-bottom:28px;">
+        <div class="dash-stat">
+          <div class="dash-stat-label">🏆 Quiz Score</div>
+          <div class="dash-stat-value" id="dash-quiz-score">—</div>
+          <div class="dash-stat-sub">Last attempt</div>
+        </div>
+        <div class="dash-stat">
+          <div class="dash-stat-label">🌿 Total Eco Points</div>
+          <div class="dash-stat-value" id="dash-eco-pts">0</div>
+          <div class="dash-stat-sub">Lifetime earned</div>
+        </div>
+        <div class="dash-stat">
+          <div class="dash-stat-label">📊 Engagement Score</div>
+          <div class="dash-stat-value" id="dash-eng">0</div>
+          <div class="dash-stat-sub">Platform activity</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <h3 style="margin-bottom:16px;font-size:1rem;">Activity Completion</h3>
+          <div style="display:flex;flex-direction:column;gap:12px;" id="dash-activities">
+            <div>
+              <div class="flex justify-between" style="margin-bottom:6px;">
+                <span style="font-size:0.85rem;">Research Modules Read</span>
+                <span style="font-size:0.82rem;color:var(--accent);font-family:'DM Mono',monospace;" id="dash-modules">0/5</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" id="dash-modules-bar" style="width:0%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between" style="margin-bottom:6px;">
+                <span style="font-size:0.85rem;">Quiz Attempts</span>
+                <span style="font-size:0.82rem;color:var(--accent);font-family:'DM Mono',monospace;" id="dash-quiz-attempts">0</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" id="dash-quiz-bar" style="width:0%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between" style="margin-bottom:6px;">
+                <span style="font-size:0.85rem;">Challenges Completed</span>
+                <span style="font-size:0.82rem;color:var(--accent);font-family:'DM Mono',monospace;" id="dash-chal">0/7</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" id="dash-chal-bar" style="width:0%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between" style="margin-bottom:6px;">
+                <span style="font-size:0.85rem;">Scenarios Explored</span>
+                <span style="font-size:0.82rem;color:var(--accent);font-family:'DM Mono',monospace;" id="dash-scen">0/4</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" id="dash-scen-bar" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3 style="margin-bottom:16px;font-size:1rem;">Engagement Simulation</h3>
+          <div class="chart-wrap" style="padding:18px;">
+            <canvas id="chart-engagement" style="max-height:200px;"></canvas>
+          </div>
+          <div class="flex gap-20" style="margin-top:16px;flex-wrap:wrap;">
+            <div class="eng-counter">
+              <span>👁️</span>
+              <span class="eng-num" id="eng-views">—</span>
+              <span style="color:var(--text2);font-size:0.8rem;">Views</span>
+            </div>
+            <div class="eng-counter">
+              <span>❤️</span>
+              <span class="eng-num" id="eng-likes">—</span>
+              <span style="color:var(--text2);font-size:0.8rem;">Likes</span>
+            </div>
+            <div class="eng-counter">
+              <span>🔗</span>
+              <span class="eng-num" id="eng-shares">—</span>
+              <span style="color:var(--text2);font-size:0.8rem;">Shares</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:28px;">
+        <h3 style="margin-bottom:16px;font-size:1rem;">🏅 Generate Certificate</h3>
+        <div id="cert-preview">
+          <div style="position:relative;z-index:1;">
+            <div style="font-size:1rem;color:var(--accent2);font-family:'DM Mono',monospace;letter-spacing:0.15em;margin-bottom:20px;">✦ CERTIFICATE OF COMPLETION ✦</div>
+            <div style="font-size:0.85rem;color:var(--text2);margin-bottom:12px;">This certifies that</div>
+            <div style="font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;color:var(--text);margin-bottom:12px;" id="cert-name">Your Name</div>
+            <div style="color:var(--text2);font-size:0.9rem;margin-bottom:6px;">has successfully completed</div>
+            <div style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;color:var(--accent);margin-bottom:20px;">EcoVerse Air Pollution Awareness Program</div>
+            <div id="cert-score-display" style="font-family:'DM Mono',monospace;font-size:0.85rem;color:var(--text2);margin-bottom:24px;">Score: — · Date: <span id="cert-date"></span></div>
+            <div style="display:flex;gap:40px;justify-content:center;font-size:0.78rem;color:var(--text3);font-family:'DM Mono',monospace;">
+              <div>🌿 EcoVerse Platform</div>
+              <div>Academic Year 2024–25</div>
+              <div>CA1 Project</div>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="generateCertificate()" style="margin-top:18px;">⬇ Download Certificate PDF</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRESENTATION MODE -->
+<section id="presentation" class="section-wrap">
+  <div class="container">
+    <div class="section-label">CA1 Presentation Mode</div>
+    <h2 class="section-title">Structured Documentary Flow</h2>
+    <p class="section-desc">Use this structured flow to record your CA1 video or documentary. Each section is designed to be presented sequentially.</p>
+
+    <div style="margin-top: 36px; max-width: 900px;">
+
+      <div class="pres-slide anim-in" data-num="01">
+        <div class="slide-tag problem">Problem Statement</div>
+        <h2 style="font-size:1.5rem;margin-bottom:14px;">Air Pollution: India's Invisible Emergency</h2>
+        <p class="slide-body">Air pollution is now the <strong>leading environmental health risk in India</strong>, responsible for 1.67 million deaths annually — more than malaria, tuberculosis, and HIV/AIDS combined. India is home to 39 of the world's 40 most polluted cities. The crisis is accelerating.</p>
+        <ul class="slide-points">
+          <li>India's average PM2.5 level is 53.3 µg/m³ — 10.7× the WHO safe limit of 5 µg/m³</li>
+          <li>Residents of Delhi lose an average of <strong>11.9 years of life expectancy</strong> due to air pollution (AQLI, 2023)</li>
+          <li>The economic cost: ₹10.7 lakh crore ($132B) per year — 5.4% of India's GDP</li>
+          <li>9 out of 10 people globally breathe air that fails WHO standards — but India's crisis is among the worst</li>
+        </ul>
+        <div style="margin-top:18px;font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--text3);">🎙️ PRESENTER NOTE: Start with the stark statistic. Show the data map of India's polluted cities for visual impact. Duration: ~45 seconds</div>
+      </div>
+
+      <div class="pres-slide anim-in" data-num="02">
+        <div class="slide-tag causes">Causes</div>
+        <h2 style="font-size:1.5rem;margin-bottom:14px;">What's Poisoning Our Air?</h2>
+        <p class="slide-body">Air pollution in India stems from multiple overlapping sources — industrial, agricultural, vehicular, and domestic. Understanding the causes is the first step to addressing them.</p>
+        <ul class="slide-points">
+          <li><strong>Industrial Emissions (51%):</strong> Coal power plants, steel mills, and brick kilns — many non-compliant with emission norms</li>
+          <li><strong>Vehicle Exhaust (28% in Delhi):</strong> 340 million registered vehicles; millions still below BS-VI standards</li>
+          <li><strong>Crop Burning:</strong> 23 million tonnes of paddy stubble burned in Punjab+Haryana — causes 40–60% of Delhi's winter PM2.5</li>
+          <li><strong>Domestic Cooking (700M still use solid biomass):</strong> Indoor PM2.5 up to 20× outdoor levels</li>
+          <li><strong>Construction Dust:</strong> 30% of coarse particulates in rapidly urbanizing Indian cities</li>
+        </ul>
+        <div style="margin-top:18px;font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--text3);">🎙️ PRESENTER NOTE: Use the pie chart showing source contributions. Emphasize the scale. Duration: ~60 seconds</div>
+      </div>
+
+      <div class="pres-slide anim-in" data-num="03">
+        <div class="slide-tag effects">Effects & Consequences</div>
+        <h2 style="font-size:1.5rem;margin-bottom:14px;">The Hidden Toll on Lives, Economy & Environment</h2>
+        <p class="slide-body">The consequences of unchecked air pollution extend far beyond visible smog — they reach into hospitals, classrooms, farms, and the Himalayan glaciers above us.</p>
+        <ul class="slide-points">
+          <li><strong>Health:</strong> 55 million COPD patients; 1.67M annual deaths; children in Delhi have 30–40% reduced lung capacity</li>
+          <li><strong>Economic:</strong> $132B annual GDP loss; 97 million workdays lost yearly to illness and early death</li>
+          <li><strong>Agriculture:</strong> 36% wheat yield reduction from ground-level ozone in major growing states</li>
+          <li><strong>Climate:</strong> Black carbon accelerating Himalayan glacier melt at 70cm/year — threatening water for 600M people</li>
+          <li><strong>Education:</strong> Delhi schools closed 12+ days in 2023 alone due to hazardous air quality</li>
+        </ul>
+        <div style="margin-top:18px;font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--text3);">🎙️ PRESENTER NOTE: Show before/after imagery. Use the disease burden chart. This is the emotional core — speak slowly. Duration: ~75 seconds</div>
+      </div>
+
+      <div class="pres-slide anim-in" data-num="04">
+        <div class="slide-tag casestudy">Case Studies</div>
+        <h2 style="font-size:1.5rem;margin-bottom:14px;">Real Stories: Delhi 2023 & Beijing's Turnaround</h2>
+        <p class="slide-body">Case studies demonstrate that the crisis is real, urgent, and solvable — but only with serious commitment.</p>
+        <ul class="slide-points">
+          <li><strong>Delhi 2023:</strong> AQI 460+ for 10 days · Schools closed · 1,200 extra hospital admissions in 1 week · GRAP Stage-4 activated but insufficient</li>
+          <li><strong>Beijing 2013–2023:</strong> PM2.5 reduced 55% through $277B investment · 4 coal plants shut · 3.6M old vehicles scrapped · Shows change IS possible</li>
+          <li><strong>London 1952:</strong> 12,000 deaths in 5 days sparked the first Clean Air Act · India must not wait for a similar tragedy</li>
+          <li><strong>Pune Success:</strong> 22% PM10 reduction through mechanized sweeping, EV buses, and continuous monitoring — replicable model for India's cities</li>
+        </ul>
+        <div style="margin-top:18px;font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--text3);">🎙️ PRESENTER NOTE: Use map overlays or split-screen comparisons. The Beijing story offers hope. Duration: ~75 seconds</div>
+      </div>
+
+      <div class="pres-slide anim-in" data-num="05">
+        <div class="slide-tag solutions">Solutions & Call to Action</div>
+        <h2 style="font-size:1.5rem;margin-bottom:14px;">What Needs to Happen — And What You Can Do</h2>
+        <p class="slide-body">The solutions exist. The technology is available. What's needed is political will, public pressure, and personal action. India is already moving — but not fast enough.</p>
+        <ul class="slide-points">
+          <li><strong>Policy:</strong> Enforce NCAP targets · Enforce industrial emission norms · Ban crop burning with full subsidy for alternatives</li>
+          <li><strong>Energy:</strong> Accelerate coal phase-out · Achieve 500GW renewables by 2030 · FAME-II EV expansion</li>
+          <li><strong>Individual:</strong> Use public transport · Reduce burning (garbage, biomass) · Plant trees · Demand change from leaders</li>
+          <li><strong>Technology:</strong> Real-time air quality apps · Smog-resistant urban planning · BS-VI vehicle transition</li>
+          <li><strong>Education:</strong> Environmental curricula · Platforms like EcoVerse spreading awareness to millions</li>
+        </ul>
+        <div style="margin-top:18px;font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--text3);">🎙️ PRESENTER NOTE: End with a strong call to action. Show the EcoVerse platform as the bridge between awareness and action. Duration: ~60 seconds | Total video: ~5 minutes with transitions</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL MEDIA AWARENESS -->
+<section id="social" class="section-wrap" style="background:var(--bg2);">
+  <div class="container">
+    <div class="section-label">Social Media Awareness</div>
+    <h2 class="section-title">Create Awareness Content</h2>
+    <p class="section-desc">Generate scripts, key points, and visual content for social media campaigns — designed to spread the message on Instagram, YouTube, and LinkedIn.</p>
+
+    <div class="tab-bar" style="margin-top:32px;">
+      <button class="tab-btn active" onclick="switchTab('social','reel')">📱 Reel Script</button>
+      <button class="tab-btn" onclick="switchTab('social','doc')">🎥 Doc Script</button>
+      <button class="tab-btn" onclick="switchTab('social','hooks')">🔥 Hook Lines</button>
+      <button class="tab-btn" onclick="switchTab('social','infographic')">📊 Infographic</button>
+    </div>
+
+    <div id="social-reel" class="tab-panel active">
+      <div class="grid-2">
+        <div class="content-card">
+          <h3 style="margin-bottom:14px;">30-Second Reel Script</h3>
+          <div class="script-text">
+            [OPENING — 0-5s] Show AQI meter reading 460. Text: "This is NOT fog."<br><br>
+            [HOOK — 5-10s] "Delhi's air today is more dangerous than smoking 15 cigarettes. Every. Single. Day."<br><br>
+            [DATA — 10-20s] "India has 39 of the world's 40 most polluted cities. 1.67 million Indians die from air pollution every year — that's one death every 19 seconds."<br><br>
+            [CALL TO ACTION — 20-30s] "Share this. Demand clean air. Visit EcoVerse to learn how you can help. Link in bio. 🌿"
+          </div>
+          <div class="flex gap-8" style="flex-wrap:wrap;margin-top:12px;">
+            <span class="badge badge-green">#CleanAirIndia</span>
+            <span class="badge badge-green">#AirPollution</span>
+            <span class="badge badge-orange">#DelhiAQI</span>
+            <span class="badge badge-green">#EcoVerse</span>
+          </div>
+          <button class="btn btn-ghost" onclick="copyText('reel-script')" style="margin-top:14px;font-size:0.8rem;">Copy Script</button>
+        </div>
+        <div class="content-card">
+          <h3 style="margin-bottom:14px;">60-Second Reel — Deep Dive</h3>
+          <div class="script-text">
+            [0-5s] B-roll of smoky Delhi skyline. Text overlay: "The Air Crisis India Can't Ignore"<br><br>
+            [5-15s] Voiceover: "9 out of 10 people on Earth breathe unsafe air. But in India, it's nearly 100%. And the consequences are devastating."<br><br>
+            [15-30s] Data animation: PM2.5 levels chart. "Begusarai, Bihar: 118.9 µg/m³. WHO limit: 5. That's 24 times the safe level. Delhi: 18 times."<br><br>
+            [30-45s] "The causes? Coal plants. Crop burning. Cars. And our silence. But there's hope — cities like Pune have cut pollution by 22%. Beijing reduced theirs by 55%."<br><br>
+            [45-60s] "Sign up on EcoVerse. Learn. Act. Share. Because every breath counts. 🌿 Link in bio."
+          </div>
+          <button class="btn btn-ghost" onclick="copyText('reel-long')" style="margin-top:14px;font-size:0.8rem;">Copy Script</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="social-doc" class="tab-panel">
+      <div class="content-card">
+        <h3 style="margin-bottom:14px;">5-Minute Documentary Script Outline</h3>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="background:var(--bg3);border-radius:var(--radius);padding:16px 20px;">
+            <div style="color:var(--danger2);font-size:0.75rem;font-family:'DM Mono',monospace;margin-bottom:6px;">00:00 – 00:30 | OPENING</div>
+            <p style="color:var(--text2);font-size:0.87rem;line-height:1.6;">Open with time-lapse of Delhi's skyline going from blue to grey-brown. Overlay: WHO air quality world map. Narrator: "We are living through the world's worst air pollution crisis — and most of us don't realize it."</p>
+          </div>
+          <div style="background:var(--bg3);border-radius:var(--radius);padding:16px 20px;">
+            <div style="color:var(--danger);font-size:0.75rem;font-family:'DM Mono',monospace;margin-bottom:6px;">00:30 – 01:30 | THE PROBLEM</div>
+            <p style="color:var(--text2);font-size:0.87rem;line-height:1.6;">Show IQAir city rankings. Interview-style voiceover: "India has 39 of the world's 40 most polluted cities. 1.67 million deaths annually. Children in Delhi have lungs 30–40% smaller than they should be." Show animated data: PM2.5 vs WHO limits for major Indian cities.</p>
+          </div>
+          <div style="background:var(--bg3);border-radius:var(--radius);padding:16px 20px;">
+            <div style="color:var(--warn);font-size:0.75rem;font-family:'DM Mono',monospace;margin-bottom:6px;">01:30 – 02:30 | THE CAUSES</div>
+            <p style="color:var(--text2);font-size:0.87rem;line-height:1.6;">B-roll: Smoking factory chimneys. Burning crop fields. Traffic jam. Show source apportionment pie chart. Narrate each source with its % contribution. Include satellite imagery of stubble burning from Punjab.</p>
+          </div>
+          <div style="background:var(--bg3);border-radius:var(--radius);padding:16px 20px;">
+            <div style="color:var(--accent);font-size:0.75rem;font-family:'DM Mono',monospace;margin-bottom:6px;">02:30 – 03:30 | CASE STUDIES</div>
+            <p style="color:var(--text2);font-size:0.87rem;line-height:1.6;">Split screen: Delhi 2023 smog vs Beijing 2023 blue sky. "Beijing reduced PM2.5 by 55% in 10 years. What did they do differently? Political commitment. Massive investment. Coordinated action." Cut to London 1952. "12,000 died. The world changed its laws. Are we waiting for the same?"</p>
+          </div>
+          <div style="background:var(--bg3);border-radius:var(--radius);padding:16px 20px;">
+            <div style="color:var(--accent2);font-size:0.75rem;font-family:'DM Mono',monospace;margin-bottom:6px;">03:30 – 04:30 | SOLUTIONS</div>
+            <p style="color:var(--text2);font-size:0.87rem;line-height:1.6;">Show renewable energy installations. Electric buses. Happy Seeder machines. NCAP progress maps. Interview-style: "The solutions exist. FAME-II, NCAP, BS-VI — India is taking steps. But compliance is weak. Enforcement is critical. Every day of delay costs lives."</p>
+          </div>
+          <div style="background:var(--bg3);border-radius:var(--radius);padding:16px 20px;">
+            <div style="color:var(--accent);font-size:0.75rem;font-family:'DM Mono',monospace;margin-bottom:6px;">04:30 – 05:00 | CALL TO ACTION</div>
+            <p style="color:var(--text2);font-size:0.87rem;line-height:1.6;">Montage of people wearing masks, children playing, green trees. Narrator: "You can be part of the solution. Use public transport. Demand accountability. Spread awareness. Visit EcoVerse. Clean air is not a luxury — it is a human right." End card: EcoVerse branding + stats.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="social-hooks" class="tab-panel">
+      <div class="content-card">
+        <h3 style="margin-bottom:20px;">High-Impact Hook Lines for Posts & Reels</h3>
+        <div style="display:flex;flex-direction:column;gap:10px;" id="hook-lines">
+          <div style="padding:14px 18px;background:var(--bg3);border-radius:var(--radius);border-left:3px solid var(--danger);">
+            <p style="font-size:0.9rem;">"Delhi's air today is equivalent to smoking 15 cigarettes. And nobody's talking about it."</p>
+          </div>
+          <div style="padding:14px 18px;background:var(--bg3);border-radius:var(--radius);border-left:3px solid var(--danger2);">
+            <p style="font-size:0.9rem;">"India has 39 of the world's 40 most polluted cities. Let that sink in."</p>
+          </div>
+          <div style="padding:14px 18px;background:var(--bg3);border-radius:var(--radius);border-left:3px solid var(--warn);">
+            <p style="font-size:0.9rem;">"A child born in Delhi today is already 11.9 years closer to death — because of the air they breathe."</p>
+          </div>
+          <div style="padding:14px 18px;background:var(--bg3);border-radius:var(--radius);border-left:3px solid var(--accent2);">
+            <p style="font-size:0.9rem;">"Beijing reduced air pollution by 55% in 10 years. Delhi hasn't even started properly."</p>
+          </div>
+          <div style="padding:14px 18px;background:var(--bg3);border-radius:var(--radius);border-left:3px solid var(--accent);">
+            <p style="font-size:0.9rem;">"1.67 million Indians died from air pollution last year. That's one person every 19 seconds."</p>
+          </div>
+          <div style="padding:14px 18px;background:var(--bg3);border-radius:var(--radius);border-left:3px solid var(--danger);">
+            <p style="font-size:0.9rem;">"The Himalayan glaciers are melting 70cm every year — partly because of India's air pollution. Our water crisis starts with dirty air."</p>
+          </div>
+          <div style="padding:14px 18px;background:var(--bg3);border-radius:var(--radius);border-left:3px solid var(--warn);">
+            <p style="font-size:0.9rem;">"Air pollution costs India ₹10.7 lakh crore a year. Cleaning up would cost a fraction. The math is obvious."</p>
+          </div>
+          <div style="padding:14px 18px;background:var(--bg3);border-radius:var(--radius);border-left:3px solid var(--accent);">
+            <p style="font-size:0.9rem;">"You can't buy clean air. But you can demand it. Vote for it. Fight for it."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="social-infographic" class="tab-panel">
+      <div class="content-card">
+        <h3 style="margin-bottom:14px;">📊 Key Statistics for Infographic Design</h3>
+        <p style="color:var(--text2);font-size:0.85rem;margin-bottom:20px;">Use these verified statistics and structure for your social media infographic. Optimized for Instagram carousel or single-post formats.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:20px;">
+          <div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:var(--radius);padding:18px;text-align:center;">
+            <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--danger2);">7M</div>
+            <div style="color:var(--text2);font-size:0.78rem;margin-top:6px;">Global air pollution deaths/year (WHO)</div>
+          </div>
+          <div style="background:rgba(249,115,22,0.08);border:1px solid rgba(249,115,22,0.2);border-radius:var(--radius);padding:18px;text-align:center;">
+            <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--danger);">1.67M</div>
+            <div style="color:var(--text2);font-size:0.78rem;margin-top:6px;">India-specific deaths/year (Lancet 2023)</div>
+          </div>
+          <div style="background:rgba(250,204,21,0.08);border:1px solid rgba(250,204,21,0.2);border-radius:var(--radius);padding:18px;text-align:center;">
+            <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--warn);">39/40</div>
+            <div style="color:var(--text2);font-size:0.78rem;margin-top:6px;">Most polluted cities are in India (IQAir)</div>
+          </div>
+          <div style="background:rgba(74,222,128,0.05);border:1px solid rgba(74,222,128,0.15);border-radius:var(--radius);padding:18px;text-align:center;">
+            <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--accent);">11.9</div>
+            <div style="color:var(--text2);font-size:0.78rem;margin-top:6px;">Years of life lost in Delhi (AQLI 2023)</div>
+          </div>
+          <div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:var(--radius);padding:18px;text-align:center;">
+            <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--danger2);">$132B</div>
+            <div style="color:var(--text2);font-size:0.78rem;margin-top:6px;">Annual economic loss to India</div>
+          </div>
+          <div style="background:rgba(74,222,128,0.08);border:1px solid rgba(74,222,128,0.2);border-radius:var(--radius);padding:18px;text-align:center;">
+            <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--accent);">55%</div>
+            <div style="color:var(--text2);font-size:0.78rem;margin-top:6px;">Beijing PM2.5 reduction in 10 years — proof it's possible</div>
+          </div>
+        </div>
+        <div style="background:var(--bg3);border-radius:var(--radius);padding:16px 20px;">
+          <strong style="color:var(--accent);font-size:0.85rem;">📌 Infographic Structure (Instagram Carousel — 6 slides):</strong>
+          <ul class="slide-points" style="margin-top:12px;">
+            <li>Slide 1: Title + Hook statistic (7M deaths)</li>
+            <li>Slide 2: India-specific data with PM2.5 comparison bar chart</li>
+            <li>Slide 3: 5 main causes with icons</li>
+            <li>Slide 4: Health impact pyramid (respiratory → cardiovascular → neurological)</li>
+            <li>Slide 5: Case study comparison (Delhi 2023 vs Beijing turnaround)</li>
+            <li>Slide 6: 5 solutions + call to action + EcoVerse link</li>
+          </ul>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:12px;flex-wrap:wrap;">
+          <span class="badge badge-green">#AirPollutionIndia</span>
+          <span class="badge badge-green">#CleanAirNow</span>
+          <span class="badge badge-orange">#NCAP</span>
+          <span class="badge badge-green">#EcoVerse</span>
+          <span class="badge badge-orange">#DelhiSmog</span>
+          <span class="badge badge-green">#BreatheFreeIndia</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER ENHANCED -->
+<footer class="footer-enhanced">
+  <div class="footer-inner">
+    <!-- Brand -->
+    <div>
+      <div class="footer-brand-name">🌿 <span style="color:var(--text);">Eco</span>Verse</div>
+      <p class="footer-brand-desc">A research-driven environmental awareness platform built to educate, engage, and activate real climate action through data, interactivity, and immersive learning.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <span class="badge badge-green">CHE-110</span>
+        <span class="badge badge-green">B.Tech CSE</span>
+        <span class="badge badge-orange">LPU 2024–25</span>
+      </div>
+    </div>
+    <!-- Project Info -->
+    <div>
+      <div class="footer-col-title">Project Info</div>
+      <div class="footer-col-item">📚 <span><strong style="color:var(--text);">Subject:</strong> CHE-110 — Environmental Studies</span></div>
+      <div class="footer-col-item">🏫 <span>School of Computer Science &amp; Engineering</span></div>
+      <div class="footer-col-item">🎓 <span>Lovely Professional University, Punjab</span></div>
+      <div class="footer-col-item">📅 <span>Academic Year 2024–25 · CA1 Project</span></div>
+      <div class="footer-col-item" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+        👥 <span><strong style="color:var(--text);">Developed by:</strong><br>
+        <span style="color:var(--accent);">Sanchit Goyal</span><br>
+        <span style="color:var(--accent);">Waghmare Suvani Balu</span></span>
+      </div>
+    </div>
+    <!-- Data Sources -->
+    <div>
+      <div class="footer-col-title">Data Sources</div>
+      <div class="footer-col-item">🌐 WHO Global Air Quality Guidelines, 2021</div>
+      <div class="footer-col-item">📊 CPCB Annual Reports 2015–2023</div>
+      <div class="footer-col-item">🌍 IQAir World Air Quality Report, 2023</div>
+      <div class="footer-col-item">⚕️ Lancet Planetary Health, 2023</div>
+      <div class="footer-col-item">📈 IHME Global Burden of Disease, 2023</div>
+      <div class="footer-col-item">🔬 NOAA Mauna Loa Observatory</div>
+      <div class="footer-col-item">🏙️ AQLI — University of Chicago, 2023</div>
+    </div>
+  </div>
+  <div class="footer-divider"></div>
+  <div class="footer-bottom">
+    <div class="footer-bottom-text">🌿 EcoVerse © 2024–25 · All statistics sourced from peer-reviewed &amp; government publications · For educational use only</div>
+    <div class="footer-tags">
+      <span class="badge badge-green">#CleanAirNow</span>
+      <span class="badge badge-orange">#AirPollutionIndia</span>
+      <span class="badge badge-green">#EcoVerse</span>
+    </div>
+  </div>
+</footer>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="auth-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div id="modal-login-view">
+      <h2>Welcome Back</h2>
+      <p>Sign in to access your dashboard and track your environmental learning journey.</p>
+      <div class="form-group">
+        <label>EMAIL ADDRESS</label>
+        <input type="email" class="form-control" id="login-email" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>PASSWORD</label>
+        <input type="password" class="form-control" id="login-pass" placeholder="••••••••">
+      </div>
+      <button class="btn btn-primary" onclick="handleLogin()" style="width:100%;margin-top:8px;">Sign In</button>
+      <div style="text-align:center;margin-top:16px;">
+        <button onclick="switchAuthView('signup')" style="background:none;border:none;color:var(--text2);cursor:pointer;font-size:0.85rem;">No account? Create one →</button>
+      </div>
+    </div>
+    <div id="modal-signup-view" style="display:none;">
+      <h2>Join EcoVerse</h2>
+      <p>Create your account to track progress, earn certificates, and measure your impact.</p>
+      <div class="form-group">
+        <label>YOUR NAME</label>
+        <input type="text" class="form-control" id="signup-name" placeholder="Full Name">
+      </div>
+      <div class="form-group">
+        <label>EMAIL ADDRESS</label>
+        <input type="email" class="form-control" id="signup-email" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>PASSWORD</label>
+        <input type="password" class="form-control" id="signup-pass" placeholder="Create a strong password">
+      </div>
+      <button class="btn btn-primary" onclick="handleSignup()" style="width:100%;margin-top:8px;">Create Account</button>
+      <div style="text-align:center;margin-top:16px;">
+        <button onclick="switchAuthView('login')" style="background:none;border:none;color:var(--text2);cursor:pointer;font-size:0.85rem;">Already have an account? Sign in →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif">
+  <strong id="notif-title"></strong>
+  <p id="notif-body"></p>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+const state = {
+  user: null,
+  quizScore: 0,
+  quizCurrent: 0,
+  quizAnswered: false,
+  ecoPoints: 0,
+  co2Saved: 0,
+  challengesDone: 0,
+  quizAttempts: 0,
+  scenarioCurrent: 0,
+  scenariosExplored: 0,
+  engViews: 0, engLikes: 0, engShares: 0,
+  chartEngagement: null,
+};
+
+// ============================================================
+// QUIZ DATA
+// ============================================================
+const quizData = [
+  {
+    topic: "Air Pollution Basics",
+    q: "What is the WHO safe annual average limit for PM2.5 concentration?",
+    opts: ["15 µg/m³","10 µg/m³","5 µg/m³","25 µg/m³"],
+    ans: 2,
+    exp: "The WHO revised its PM2.5 guideline in 2021 from 10 to 5 µg/m³/year, recognizing stronger evidence linking air pollution to cardiovascular and respiratory disease even at lower exposures."
+  },
+  {
+    topic: "India Statistics",
+    q: "According to IQAir 2023, how many of the world's 40 most polluted cities are in India?",
+    opts: ["30","35","37","39"],
+    ans: 3,
+    exp: "IQAir's 2023 World Air Quality Report found 39 of the 40 most polluted cities globally are in India. The only non-Indian city in the list was Lahore, Pakistan."
+  },
+  {
+    topic: "Health Impact",
+    q: "According to the AQLI (University of Chicago), how many years of life expectancy do Delhi residents lose due to air pollution compared to WHO air quality standards?",
+    opts: ["3.5 years","6.2 years","11.9 years","8.4 years"],
+    ans: 2,
+    exp: "The Air Quality Life Index (AQLI) estimates that Delhi residents lose 11.9 years of life expectancy compared to a scenario where their city met WHO PM2.5 standards — making it one of the most severe pollution-health links documented globally."
+  },
+  {
+    topic: "Causes",
+    q: "What percentage of Delhi's PM2.5 during Oct–Nov is contributed by stubble/crop burning from Punjab and Haryana?",
+    opts: ["10-15%","20-30%","40-60%","70-80%"],
+    ans: 2,
+    exp: "Studies by SAFAR (Ministry of Earth Sciences) and satellite data show that stubble burning from Punjab and Haryana contributes 40–60% of Delhi's PM2.5 concentration during the October–November window when burning peaks."
+  },
+  {
+    topic: "Government Initiatives",
+    q: "What is the target of India's National Clean Air Programme (NCAP) launched in 2019?",
+    opts: [
+      "10% reduction in PM2.5 by 2022",
+      "20–30% reduction in PM10 & PM2.5 in 132 cities by 2024",
+      "Zero emissions by 2030",
+      "PM2.5 below 15 µg/m³ nationally by 2025"
+    ],
+    ans: 1,
+    exp: "NCAP aims for a 20–30% reduction in PM10 and PM2.5 concentrations by 2024 (baseline 2017) in 132 non-attainment cities — cities that consistently fail NAAQS standards. Budget: ₹4,500 crore."
+  },
+  {
+    topic: "Global Comparison",
+    q: "By how much did Beijing reduce its PM2.5 levels between 2013 and 2023?",
+    opts: ["25%","35%","45%","55%"],
+    ans: 3,
+    exp: "Beijing reduced its PM2.5 concentration from ~89.5 µg/m³ in 2013 to ~33 µg/m³ in 2023 — a 55% reduction — through $277 billion in investment, shutting coal plants, scrapping old vehicles, and relocating heavy industry."
+  },
+  {
+    topic: "Economic Impact",
+    q: "What is the estimated annual economic cost of air pollution to India?",
+    opts: ["$42 billion","$86 billion","$132 billion","$200 billion"],
+    ans: 2,
+    exp: "The World Bank (2022) estimated India's economic cost from air pollution at approximately $132 billion (₹10.7 lakh crore) annually — about 5.4% of GDP — accounting for lost productivity, healthcare expenditure, and premature mortality."
+  },
+  {
+    topic: "BS-VI Norms",
+    q: "When did India implement BS-VI vehicle emission standards, leapfrogging BS-V?",
+    opts: ["January 2018","April 2020","January 2022","April 2023"],
+    ans: 1,
+    exp: "India implemented BS-VI (equivalent to Euro-6) standards from April 1, 2020, skipping BS-V entirely. This reduces PM from vehicles by 80% and NOx by 68% compared to BS-IV. It was one of the most aggressive emission standard transitions globally."
+  },
+  {
+    topic: "Agricultural Impact",
+    q: "Ground-level ozone from air pollution reduces wheat yield in major Indian growing states by approximately:",
+    opts: ["10%","20%","36%","50%"],
+    ans: 2,
+    exp: "Research published in Nature Food found that ground-level ozone (formed from NOx and VOC emissions) reduces wheat yields in India by approximately 36% and rice by 26% in major growing states like Punjab and Uttar Pradesh."
+  },
+  {
+    topic: "GRAP System",
+    q: "India's GRAP (Graded Response Action Plan) Stage 4 is activated when Delhi's AQI exceeds:",
+    opts: ["300","350","400","450"],
+    ans: 3,
+    exp: "GRAP Stage 4 — the most severe emergency response for Delhi-NCR — is triggered when the AQI exceeds 450. Measures include halting all construction, banning BS-III/IV diesel 4-wheelers, implementing odd-even vehicle restrictions, and closing schools."
+  }
+];
+
+// ============================================================
+// SCENARIO DATA
+// ============================================================
+const scenarios = [
+  {
+    title: "You're the Chief Minister of Delhi for a day",
+    desc: "Winter smog has hit. AQI is 450+. Schools are closed. Hospitals are overwhelmed. You need to make a decision quickly. What do you prioritize?",
+    choices: [
+      {
+        label: "A. Activate GRAP Stage 4 emergency restrictions immediately",
+        impact: "Short-term: AQI reduces by ~15–20% within days. Long-term: Doesn't address root causes. Good crisis management but insufficient without structural reform.",
+        effect: "positive",
+      },
+      {
+        label: "B. Shut down the 5 largest coal plants in NCR for the season",
+        impact: "Short-term: Significant reduction in SO₂ and PM2.5 from industrial sources. Long-term: May cause power shortages without renewable alternatives in place. Bold but risky.",
+        effect: "mixed",
+      },
+      {
+        label: "C. Provide emergency funding to farmers to stop stubble burning",
+        impact: "Short-term: Addresses 40–60% of winter PM2.5 at source if effective. Long-term: Farmers need Happy Seeder machines and infrastructure — won't work in one season without planning.",
+        effect: "positive",
+      },
+      {
+        label: "D. Launch a media campaign asking citizens to stay indoors",
+        impact: "Short-term: Reduces exposure for some. Long-term: Does nothing to reduce pollution. Least impactful — treats symptoms not causes.",
+        effect: "negative",
+      }
+    ]
+  },
+  {
+    title: "You're a factory owner in an industrial corridor near Delhi",
+    desc: "Your coal-fired plant is profitable. New CPCB emission norms require installing Flue Gas Desulfurization (FGD) equipment — costing ₹500 crore. What do you do?",
+    choices: [
+      {
+        label: "A. Install FGD equipment and transition to cleaner processes",
+        impact: "Cuts SO₂ by 40%, NOx by 35%. Higher upfront cost but cleaner operation, regulatory compliance, and long-term savings. The right choice for society.",
+        effect: "positive",
+      },
+      {
+        label: "B. Delay compliance and pay the fine instead",
+        impact: "Fines under CAQM: up to ₹1 crore — far less than FGD cost short-term. But public health impact continues. Legally risky with increasing enforcement.",
+        effect: "negative",
+      },
+      {
+        label: "C. Partially upgrade and seek CPCB extension",
+        impact: "Moderate reduction in emissions. Buys time. Realistic compromise but delays full compliance and continued health burden on nearby residents.",
+        effect: "mixed",
+      },
+    ]
+  },
+  {
+    title: "You're a Punjabi farmer in October",
+    desc: "Your wheat sowing window is narrow. Paddy residue covers your fields. The Happy Seeder machine costs ₹1.5 lakh, and the government subsidy covers 50%. What do you do?",
+    choices: [
+      {
+        label: "A. Apply for the government subsidy and buy the Happy Seeder",
+        impact: "Best long-term choice: zero burning, healthy soil, compliance with law. But requires ₹75,000 upfront cash which many small farmers don't have — systemic issue.",
+        effect: "positive",
+      },
+      {
+        label: "B. Burn the residue to clear fields quickly",
+        impact: "Fast and free but illegal under NGT orders. Contributes to Delhi's toxic smog. Risk of fine or property seizure under satellite monitoring. Contributes ~3 tonnes CO₂ per hectare.",
+        effect: "negative",
+      },
+      {
+        label: "C. Rent the Happy Seeder from a cooperative",
+        impact: "Best practical solution for small farmers. Many states have FPO-level machine banks. Achieves zero burning without full purchase cost. Scalable if cooperatives are strong.",
+        effect: "positive",
+      },
+    ]
+  },
+  {
+    title: "You're a student in Delhi",
+    desc: "The AQI is 380 (Very Poor). You have a critical exam tomorrow. Your school says it's still open. What do you do about your daily commute?",
+    choices: [
+      {
+        label: "A. Take the Delhi Metro and wear an N95 mask",
+        impact: "N95 filters 95% of PM2.5. Metro reduces personal vehicular emissions. Best health choice that still involves participation in normal life. Smart individual action.",
+        effect: "positive",
+      },
+      {
+        label: "B. Take your family car for door-to-door convenience",
+        impact: "More PM2.5 exposure than Metro (traffic congestion worsens roadside pollution). Adds to vehicle emissions. Common choice but not optimal from health or environmental angle.",
+        effect: "negative",
+      },
+      {
+        label: "C. Stay home and study online, demand school closure",
+        impact: "Best for personal health and environmental pressure signaling. Children's rights groups advocate for AQI >300 school closures. Creates social awareness about the severity.",
+        effect: "positive",
+      },
+    ]
+  }
+];
+
+// ============================================================
+// CHALLENGES
+// ============================================================
+const challenges = [
+  { icon: "🚶", title: "Walk or cycle for short trips today", pts: 50, co2: 300, done: false },
+  { icon: "🥗", title: "Eat a plant-based meal (reduces methane emissions)", pts: 40, co2: 250, done: false },
+  { icon: "📱", title: "Share 1 air pollution awareness post on social media", pts: 60, co2: 0, done: false },
+  { icon: "💡", title: "Turn off lights and fans in unused rooms all day", pts: 35, co2: 150, done: false },
+  { icon: "🌱", title: "Water a plant or care for a tree near your home", pts: 30, co2: 100, done: false },
+  { icon: "🧺", title: "Air-dry clothes instead of using a dryer", pts: 40, co2: 200, done: false },
+  { icon: "📚", title: "Read one article about air pollution policy in India", pts: 45, co2: 0, done: false },
+];
+
+// ============================================================
+// CHARTS
+// ============================================================
+function initCharts() {
+  const defaults = {
+    color: '#9cb8a6',
+    plugins: { legend: { labels: { color: '#9cb8a6', font: { family: "'DM Mono', monospace", size: 11 } } } },
+    scales: {
+      x: { grid: { color: '#1e3028' }, ticks: { color: '#5a7a65' } },
+      y: { grid: { color: '#1e3028' }, ticks: { color: '#5a7a65' } }
+    }
+  };
+
+  const green = '#4ade80'; const orange = '#f97316'; const red = '#ef4444'; const yellow = '#facc15';
+
+  // Delhi AQI
+  new Chart(document.getElementById('chart-delhi-aqi'), {
+    type: 'line',
+    data: {
+      labels: ['2015','2016','2017','2018','2019','2020','2021','2022','2023'],
+      datasets: [{
+        label: 'Delhi PM2.5 (µg/m³)',
+        data: [153, 143, 156, 148, 163, 127, 142, 131, 133],
+        borderColor: orange, backgroundColor: 'rgba(249,115,22,0.1)',
+        fill: true, tension: 0.4, pointBackgroundColor: orange, pointRadius: 5
+      },{
+        label: 'WHO Limit (5 µg/m³)',
+        data: [5,5,5,5,5,5,5,5,5],
+        borderColor: green, borderDash: [6,3], pointRadius: 0
+      }]
+    },
+    options: { ...defaults, responsive: true }
+  });
+
+  // CO2
+  new Chart(document.getElementById('chart-co2'), {
+    type: 'line',
+    data: {
+      labels: ['1980','1985','1990','1995','2000','2005','2010','2015','2020','2023'],
+      datasets: [{
+        label: 'CO₂ (ppm)',
+        data: [338, 345, 354, 360, 369, 380, 389, 400, 414, 421],
+        borderColor: red, backgroundColor: 'rgba(239,68,68,0.1)',
+        fill: true, tension: 0.4, pointBackgroundColor: red, pointRadius: 4
+      }]
+    },
+    options: { ...defaults, responsive: true }
+  });
+
+  // PM2.5 cities
+  new Chart(document.getElementById('chart-pm25-cities'), {
+    type: 'bar',
+    data: {
+      labels: ['Begusarai','Guwahati','Delhi','Lucknow','Kolkata','Mumbai','WHO Limit'],
+      datasets: [{
+        label: 'PM2.5 (µg/m³)',
+        data: [118.9, 105.4, 92.6, 66.2, 57.3, 46.4, 5],
+        backgroundColor: ['#ef4444','#ef4444','#f97316','#facc15','#facc15','#facc15','#4ade80'],
+        borderRadius: 6
+      }]
+    },
+    options: { ...defaults, responsive: true, plugins: { legend: { display: false } } }
+  });
+
+  // Pollutant types
+  new Chart(document.getElementById('chart-pollutant-types'), {
+    type: 'doughnut',
+    data: {
+      labels: ['PM2.5/PM10','NO₂','SO₂','CO','O₃','VOCs'],
+      datasets: [{
+        data: [35,22,18,12,8,5],
+        backgroundColor: [red, orange, yellow, '#a78bfa', green, '#22d3ee'],
+        borderWidth: 0
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: '#9cb8a6', font: { size: 11 } } } } }
+  });
+
+  // Disease burden
+  new Chart(document.getElementById('chart-disease'), {
+    type: 'bar',
+    data: {
+      labels: ['COPD','IHD','Stroke','Lower Resp.','Lung Cancer','Diabetes'],
+      datasets: [{
+        label: 'Deaths (thousands)',
+        data: [478, 436, 285, 197, 96, 82],
+        backgroundColor: [red, orange, yellow, '#a78bfa', red, orange],
+        borderRadius: 6
+      }]
+    },
+    options: { ...defaults, responsive: true, indexAxis: 'y', plugins: { legend: { display: false } } }
+  });
+
+  // Global deaths
+  new Chart(document.getElementById('chart-global-deaths'), {
+    type: 'bar',
+    data: {
+      labels: ['India','China','Pakistan','Bangladesh','Ethiopia','Nigeria'],
+      datasets: [{
+        label: 'Annual Deaths (thousands)',
+        data: [1670, 1240, 260, 180, 160, 145],
+        backgroundColor: [red, orange, yellow, yellow, '#a78bfa', '#22d3ee'],
+        borderRadius: 6
+      }]
+    },
+    options: { ...defaults, responsive: true, plugins: { legend: { display: false } } }
+  });
+
+  // Top cities
+  new Chart(document.getElementById('chart-top-cities'), {
+    type: 'bar',
+    data: {
+      labels: ['Begusarai','Guwahati','Delhi','Agra','Lucknow','Lahore (PK)','Kolkata','Patna','Faridabad','Varanasi'],
+      datasets: [{
+        label: 'PM2.5 µg/m³',
+        data: [118.9, 105.4, 92.6, 90.3, 88.7, 86.5, 77.1, 76.5, 75.8, 74.2],
+        backgroundColor: [red, red, orange, orange, orange, '#a78bfa', yellow, yellow, yellow, yellow],
+        borderRadius: 8
+      },{
+        label: 'WHO Limit',
+        data: [5,5,5,5,5,5,5,5,5,5],
+        type: 'line', borderColor: green, borderDash: [5,3], pointRadius: 0, fill: false
+      }]
+    },
+    options: { ...defaults, responsive: true }
+  });
+
+  // Delhi sources
+  new Chart(document.getElementById('chart-delhi-sources'), {
+    type: 'pie',
+    data: {
+      labels: ['Industry/Power','Vehicles','Stubble Burning','Construction','Domestic Cooking','Road Dust'],
+      datasets: [{
+        data: [28, 28, 18, 12, 9, 5],
+        backgroundColor: [red, orange, yellow, '#a78bfa', '#22d3ee', green],
+        borderWidth: 0
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: '#9cb8a6', font: { size: 11 } } } } }
+  });
+
+  // Seasonal
+  new Chart(document.getElementById('chart-seasonal'), {
+    type: 'line',
+    data: {
+      labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+      datasets: [{
+        label: 'Delhi AQI (Monthly Avg)',
+        data: [360, 290, 180, 110, 100, 80, 85, 90, 120, 280, 420, 390],
+        borderColor: orange, backgroundColor: 'rgba(249,115,22,0.15)',
+        fill: true, tension: 0.5, pointBackgroundColor: orange
+      },{
+        label: 'Good AQI Level',
+        data: [50,50,50,50,50,50,50,50,50,50,50,50],
+        borderColor: green, borderDash: [5,3], pointRadius: 0
+      }]
+    },
+    options: { ...defaults, responsive: true }
+  });
+}
+
+// ============================================================
+// QUIZ LOGIC
+// ============================================================
+function renderQuiz() {
+  const q = quizData[state.quizCurrent];
+  if (!q) { showQuizResult(); return; }
+  document.getElementById('quiz-progress-label').textContent = `Question ${state.quizCurrent + 1} of ${quizData.length}`;
+  document.getElementById('quiz-score-label').textContent = `Score: ${state.quizScore}`;
+  document.getElementById('quiz-progress').style.width = `${((state.quizCurrent + 1) / quizData.length) * 100}%`;
+  document.getElementById('quiz-topic').textContent = q.topic;
+  document.getElementById('quiz-q').textContent = q.q;
+  document.getElementById('quiz-explanation').style.display = 'none';
+  document.getElementById('quiz-next-btn').style.display = 'none';
+  document.getElementById('quiz-feedback').textContent = '';
+  state.quizAnswered = false;
+
+  const letters = ['A','B','C','D'];
+  const opts = document.getElementById('quiz-options');
+  opts.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-option';
+    btn.innerHTML = `<span class="quiz-letter">${letters[i]}</span> ${opt}`;
+    btn.onclick = () => answerQuiz(i, btn);
+    opts.appendChild(btn);
+  });
+  document.getElementById('quiz-result').style.display = 'none';
+  document.getElementById('quiz-question-card').style.display = '';
+}
+
+function answerQuiz(chosen, btn) {
+  if (state.quizAnswered) return;
+  state.quizAnswered = true;
+  const q = quizData[state.quizCurrent];
+  const allBtns = document.querySelectorAll('.quiz-option');
+  allBtns.forEach(b => b.disabled = true);
+  allBtns[q.ans].classList.add('correct');
+  if (chosen === q.ans) {
+    state.quizScore++;
+    document.getElementById('quiz-feedback').textContent = '✅ Correct!';
+  } else {
+    btn.classList.add('wrong');
+    document.getElementById('quiz-feedback').textContent = '❌ Not quite — see explanation below.';
+  }
+  document.getElementById('quiz-exp-text').textContent = q.exp;
+  document.getElementById('quiz-explanation').style.display = 'block';
+  document.getElementById('quiz-next-btn').style.display = 'inline-flex';
+}
+
+function nextQuestion() {
+  state.quizCurrent++;
+  if (state.quizCurrent >= quizData.length) { showQuizResult(); return; }
+  renderQuiz();
+}
+
+function showQuizResult() {
+  document.getElementById('quiz-question-card').style.display = 'none';
+  document.getElementById('quiz-next-btn').style.display = 'none';
+  document.getElementById('quiz-feedback').textContent = '';
+  const result = document.getElementById('quiz-result');
+  result.style.display = 'block';
+  const pct = Math.round((state.quizScore / quizData.length) * 100);
+  document.getElementById('quiz-score-ring').style.setProperty('--pct', pct);
+  document.getElementById('quiz-score-display').textContent = `${state.quizScore}/${quizData.length}`;
+
+  let icon, title, msg;
+  if (pct >= 80) { icon = '🏆'; title = 'Outstanding!'; msg = `You scored ${state.quizScore}/10 (${pct}%). You have an excellent understanding of air pollution — download your certificate below!`; }
+  else if (pct >= 60) { icon = '🌿'; title = 'Well Done!'; msg = `You scored ${state.quizScore}/10 (${pct}%). Solid knowledge — revisit the research section to perfect your score.`; }
+  else { icon = '📚'; title = 'Keep Learning!'; msg = `You scored ${state.quizScore}/10 (${pct}%). Read through the Research section and try again — every question teaches something important.`; }
+
+  document.getElementById('quiz-result-icon').textContent = icon;
+  document.getElementById('quiz-result-title').textContent = title;
+  document.getElementById('quiz-result-msg').textContent = msg;
+
+  state.quizAttempts++;
+  localStorage.setItem("quizScore", state.quizScore);
+  if (state.user) {
+    document.getElementById('dash-quiz-score').textContent = `${state.quizScore}/10`;
+    document.getElementById('dash-quiz-attempts').textContent = state.quizAttempts;
+    document.getElementById('dash-quiz-bar').style.width = `${Math.min(state.quizAttempts * 20, 100)}%`;
+    state.engViews += 80; state.engLikes += 20; updateEngagement();
+    updateDashboard();
+  }
+  updateCertPreview();
+  showNotif('Quiz Completed! 🎉', `Score: ${state.quizScore}/10 · ${pct}%`);
+}
+
+function restartQuiz() {
+  state.quizScore = 0; state.quizCurrent = 0;
+  document.getElementById('quiz-result').style.display = 'none';
+  document.getElementById('quiz-question-card').style.display = '';
+  renderQuiz();
+}
+
+// ============================================================
+// SCENARIO
+// ============================================================
+function renderScenario() {
+  const s = scenarios[state.scenarioCurrent % scenarios.length];
+  document.getElementById('scenario-title').textContent = s.title;
+  document.getElementById('scenario-desc').textContent = s.desc;
+  document.getElementById('scenario-result').style.display = 'none';
+  const container = document.getElementById('scenario-choices');
+  container.innerHTML = '';
+  s.choices.forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = 'scenario-choice';
+    div.innerHTML = `<div class="choice-label">${c.label}</div><div class="choice-impact">${c.impact.substring(0,60)}...</div>`;
+    div.onclick = () => pickScenario(c);
+    container.appendChild(div);
+  });
+}
+
+function pickScenario(choice) {
+  document.getElementById('scenario-choices').innerHTML = '';
+  const res = document.getElementById('scenario-result');
+  res.style.display = 'block';
+  const color = choice.effect === 'positive' ? 'var(--accent)' : choice.effect === 'negative' ? 'var(--danger2)' : 'var(--warn)';
+  document.getElementById('scenario-result-title').innerHTML = `<span style="color:${color}">${choice.effect === 'positive' ? '✅ Good Choice' : choice.effect === 'negative' ? '⚠️ Not Ideal' : '🔶 Mixed Outcome'}</span>`;
+  document.getElementById('scenario-result-desc').textContent = choice.impact;
+  document.getElementById('scenario-impact').innerHTML = `<span style="color:${color}">→ Impact: ${choice.effect === 'positive' ? 'Beneficial for air quality and public health' : choice.effect === 'negative' ? 'Perpetuates pollution and health harm' : 'Partial improvement — better solutions exist'}</span>`;
+  state.scenariosExplored++;
+  if (state.user) { updateDashboard(); }
+}
+
+function nextScenario() {
+  state.scenarioCurrent++;
+  renderScenario();
+}
+
+// ============================================================
+// CHALLENGES
+// ============================================================
+function renderChallenges() {
+  const list = document.getElementById('challenges-list');
+  list.innerHTML = '';
+  challenges.forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = `challenge-item${c.done ? ' done' : ''}`;
+    div.innerHTML = `
+      <div class="challenge-icon">${c.icon}</div>
+      <div>
+        <div style="font-size:0.9rem;font-weight:500;">${c.title}</div>
+        <div style="color:var(--text3);font-size:0.78rem;margin-top:3px;">+${c.pts} pts${c.co2 ? ` · ~${c.co2}g CO₂ saved` : ''}</div>
+      </div>
+      <div class="challenge-check">${c.done ? '✓' : ''}</div>`;
+    div.onclick = () => toggleChallenge(i);
+    list.appendChild(div);
+  });
+}
+
+function toggleChallenge(i) {
+  if (challenges[i].done) return;
+  challenges[i].done = true;
+  state.ecoPoints += challenges[i].pts;
+  state.co2Saved += challenges[i].co2;
+  state.challengesDone++;
+  document.getElementById('eco-points').textContent = state.ecoPoints;
+  document.getElementById('co2-saved').textContent = state.co2Saved > 1000 ? (state.co2Saved/1000).toFixed(1) + 'kg' : state.co2Saved + 'g';
+  document.getElementById('challenges-done').textContent = `${state.challengesDone}/7`;
+  renderChallenges();
+  if (state.user) updateDashboard();
+  showNotif('Challenge Completed! 🌿', `+${challenges[i].pts} Eco Points earned`);
+  if (state.challengesDone === 7) {
+    setTimeout(() => showNotif('🏆 All Challenges Done!', 'Bonus 100 Eco Points! Check your dashboard.'), 1500);
+    state.ecoPoints += 100;
+  }
+}
+
+// ============================================================
+// IMMERSIVE 3D
+// ============================================================
+let immersiveRenderer, immersiveScene, immersiveCamera, immersiveAnimId;
+let isDragging = false, prevMouse = {x:0,y:0};
+let rotationX = 0.3, rotationY = 0;
+
+function initImmersive() {
+  const canvas = document.getElementById('immersive-canvas');
+  immersiveRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  immersiveRenderer.setSize(canvas.clientWidth, 400);
+  immersiveRenderer.shadowMap.enabled = true;
+  immersiveScene = new THREE.Scene();
+  immersiveCamera = new THREE.PerspectiveCamera(60, canvas.clientWidth / 400, 0.1, 1000);
+  immersiveCamera.position.set(0, 3, 8);
+  setImmersiveMode('clean');
+
+  canvas.addEventListener('mousedown', e => { isDragging = true; prevMouse = {x:e.clientX, y:e.clientY}; });
+  canvas.addEventListener('mouseup', () => isDragging = false);
+  canvas.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    rotationY += (e.clientX - prevMouse.x) * 0.01;
+    rotationX += (e.clientY - prevMouse.y) * 0.003;
+    rotationX = Math.max(-0.5, Math.min(0.7, rotationX));
+    prevMouse = {x:e.clientX, y:e.clientY};
+  });
+  canvas.addEventListener('wheel', e => { immersiveCamera.position.z = Math.max(4, Math.min(15, immersiveCamera.position.z + e.deltaY * 0.01)); });
+
+  function loop() {
+    immersiveAnimId = requestAnimationFrame(loop);
+    if (immersiveScene.userData.pivot) {
+      immersiveScene.userData.pivot.rotation.y = rotationY;
+      immersiveScene.userData.pivot.rotation.x = rotationX;
+    }
+    immersiveRenderer.render(immersiveScene, immersiveCamera);
+  }
+  loop();
+}
+
+function setImmersiveMode(mode) {
+  while(immersiveScene.children.length > 0) immersiveScene.remove(immersiveScene.children[0]);
+
+  const pivot = new THREE.Group();
+  immersiveScene.userData.pivot = pivot;
+  immersiveScene.add(pivot);
+
+  // Lighting
+  const amb = new THREE.AmbientLight(0xffffff, mode === 'polluted' ? 0.3 : 0.6);
+  immersiveScene.add(amb);
+  const dir = new THREE.DirectionalLight(mode === 'polluted' ? 0xff8844 : mode === 'forest' ? 0x88ffaa : 0xffffff, 1.2);
+  dir.position.set(5, 10, 5);
+  immersiveScene.add(dir);
+
+  // Sky / fog
+  if (mode === 'polluted') {
+    immersiveScene.background = new THREE.Color(0x554433);
+    immersiveScene.fog = new THREE.Fog(0x554433, 5, 25);
+  } else if (mode === 'forest') {
+    immersiveScene.background = new THREE.Color(0x0a2010);
+    immersiveScene.fog = new THREE.FogExp2(0x0a2010, 0.03);
+  } else {
+    immersiveScene.background = new THREE.Color(0x0d1f14);
+    immersiveScene.fog = new THREE.Fog(0x0d1f14, 10, 40);
+  }
+
+  // Ground
+  const groundGeo = new THREE.PlaneGeometry(40, 40);
+  const groundMat = new THREE.MeshLambertMaterial({
+    color: mode === 'polluted' ? 0x333322 : mode === 'forest' ? 0x112208 : 0x0a1a10
+  });
+  const ground = new THREE.Mesh(groundGeo, groundMat);
+  ground.rotation.x = -Math.PI / 2;
+  pivot.add(ground);
+
+  if (mode === 'clean' || mode === 'polluted') {
+    // Buildings
+    const buildingColors = mode === 'polluted'
+      ? [0x554433, 0x443322, 0x665544]
+      : [0x1a3025, 0x22403a, 0x1f3530];
+
+    const positions = [[-3,0,-3],[3,0,-3],[0,0,-5],[-5,0,-1],[5,0,-1],[-2,0,-7],[2,0,-7],[4,0,-4]];
+    positions.forEach(([x,,z], i) => {
+      const h = 1.5 + Math.random() * 3;
+      const geo = new THREE.BoxGeometry(1.2, h, 1.2);
+      const mat = new THREE.MeshLambertMaterial({ color: buildingColors[i % buildingColors.length] });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, h/2, z);
+      pivot.add(mesh);
+      // Windows
+      if (mode === 'clean') {
+        for (let wy = 0.5; wy < h - 0.5; wy += 0.7) {
+          for (let wx = -0.3; wx <= 0.3; wx += 0.4) {
+            const wGeo = new THREE.BoxGeometry(0.2, 0.3, 0.05);
+            const wMat = new THREE.MeshLambertMaterial({ color: 0x4ade80, emissive: 0x1a5025 });
+            const w = new THREE.Mesh(wGeo, wMat);
+            w.position.set(x + wx, wy + 0.3, z + 0.62);
+            pivot.add(w);
+          }
+        }
+      }
+    });
+
+    // Road
+    const roadGeo = new THREE.PlaneGeometry(2, 20);
+    const roadMat = new THREE.MeshLambertMaterial({ color: mode === 'polluted' ? 0x222211 : 0x0f1f18 });
+    const road = new THREE.Mesh(roadGeo, roadMat);
+    road.rotation.x = -Math.PI / 2;
+    road.position.set(0, 0.01, 0);
+    pivot.add(road);
+
+    if (mode === 'polluted') {
+      // Smog particles
+      for (let i = 0; i < 80; i++) {
+        const pGeo = new THREE.SphereGeometry(0.05 + Math.random() * 0.1, 4, 4);
+        const pMat = new THREE.MeshLambertMaterial({ color: 0x887766, transparent: true, opacity: 0.25 + Math.random() * 0.3 });
+        const p = new THREE.Mesh(pGeo, pMat);
+        p.position.set((Math.random()-0.5)*12, 0.5 + Math.random() * 5, (Math.random()-0.5)*12);
+        pivot.add(p);
+      }
+      // Chimney with smoke
+      const chimGeo = new THREE.CylinderGeometry(0.2, 0.25, 4, 8);
+      const chimMat = new THREE.MeshLambertMaterial({ color: 0x222211 });
+      const chim = new THREE.Mesh(chimGeo, chimMat);
+      chim.position.set(-4, 2, -4);
+      pivot.add(chim);
+      document.getElementById('immersive-label').textContent = '🌫️ Polluted City — AQI: 460 (Hazardous) · PM2.5: 340µg/m³ · Visibility: 0.5km';
+    } else {
+      // Trees
+      [[2,1],[4,3],[-3,2],[-4,-1]].forEach(([x,z]) => addTree(pivot, x, 0, z, 0x2d7a4f, 0.8));
+      document.getElementById('immersive-label').textContent = '🌿 Clean City — AQI: 28 (Good) · PM2.5: 8µg/m³ · Visibility: 15km';
+    }
+  } else if (mode === 'forest') {
+    // Forest scene
+    for (let i = 0; i < 25; i++) {
+      const x = (Math.random()-0.5) * 16;
+      const z = (Math.random()-0.5) * 16;
+      const scale = 0.6 + Math.random() * 0.8;
+      addTree(pivot, x, 0, z, Math.random() > 0.5 ? 0x2d7a4f : 0x1a5f35, scale);
+    }
+    // Grass patches
+    for (let i = 0; i < 15; i++) {
+      const bGeo = new THREE.CylinderGeometry(0.3, 0.4, 0.15, 6);
+      const bMat = new THREE.MeshLambertMaterial({ color: 0x1a4a20 });
+      const bush = new THREE.Mesh(bGeo, bMat);
+      bush.position.set((Math.random()-0.5)*12, 0.08, (Math.random()-0.5)*12);
+      pivot.add(bush);
+    }
+    // Stream
+    const streamGeo = new THREE.PlaneGeometry(1, 12);
+    const streamMat = new THREE.MeshLambertMaterial({ color: 0x0a3d5c, transparent: true, opacity: 0.7 });
+    const stream = new THREE.Mesh(streamGeo, streamMat);
+    stream.rotation.x = -Math.PI/2; stream.position.set(2, 0.01, 0);
+    pivot.add(stream);
+    document.getElementById('immersive-label').textContent = '🌳 Healthy Forest — Natural carbon sink · Absorbs 21kg CO₂/tree/year · 35% cooler micro-climate';
+  }
+
+  rotationY = 0; rotationX = 0.3;
+}
+
+function addTree(parent, x, y, z, color, scale=1) {
+  const trunkGeo = new THREE.CylinderGeometry(0.08*scale, 0.12*scale, 0.8*scale, 6);
+  const trunkMat = new THREE.MeshLambertMaterial({ color: 0x3d2010 });
+  const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+  trunk.position.set(x, 0.4*scale, z);
+  parent.add(trunk);
+
+  [[0, 1.2, 0.5], [0, 1.8, 0.4], [0, 2.3, 0.3]].forEach(([,h,r], i) => {
+    const lGeo = new THREE.ConeGeometry(r*scale, 0.7*scale, 7);
+    const lMat = new THREE.MeshLambertMaterial({ color: i === 0 ? color : (color - 0x001100) });
+    const l = new THREE.Mesh(lGeo, lMat);
+    l.position.set(x, h*scale, z);
+    parent.add(l);
+  });
+}
+
+// ============================================================
+// AUTH
+// ============================================================
+function openModal(view) {
+  document.getElementById('auth-modal').classList.add('open');
+  switchAuthView(view);
+}
+
+function closeModal() {
+  document.getElementById('auth-modal').classList.remove('open');
+}
+
+function switchAuthView(v) {
+  document.getElementById('modal-login-view').style.display = v === 'login' ? '' : 'none';
+  document.getElementById('modal-signup-view').style.display = v === 'signup' ? '' : 'none';
+}
+
+function handleLogin() {
+  const email = document.getElementById('login-email').value;
+  const pass = document.getElementById('login-pass').value;
+  if (!email || !pass) { showNotif('Error', 'Please fill in all fields.'); return; }
+  const name = email.split('@')[0].replace(/[^a-zA-Z ]/g,' ').trim();
+  loginUser(name.charAt(0).toUpperCase() + name.slice(1), email);
+}
+
+function handleSignup() {
+  const name = document.getElementById('signup-name').value;
+  const email = document.getElementById('signup-email').value;
+  const pass = document.getElementById('signup-pass').value;
+  if (!name || !email || !pass) { showNotif('Error', 'Please fill in all fields.'); return; }
+  loginUser(name, email);
+}
+
+function loginUser(name, email) {
+  state.user = { name, email };
+  localStorage.setItem("username", name);
+  closeModal();
+  document.getElementById('nav-auth').innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#0a0f0d;font-weight:700;font-size:0.85rem;">${name[0].toUpperCase()}</div>
+      <span style="font-size:0.85rem;color:var(--text2);">${name}</span>
+      <button class="btn btn-ghost" onclick="logoutUser()" style="font-size:0.78rem;padding:6px 14px;">Sign Out</button>
+    </div>`;
+  document.getElementById('dashboard-login-msg').style.display = 'none';
+  document.getElementById('dashboard-content').style.display = '';
+  updateCertPreview();
+  simulateEngagement();
+  updateDashboard();
+  showNotif(`Welcome, ${name}! 🌿`, 'Your dashboard is now active.');
+}
+
+function logoutUser() {
+  state.user = null;
+  document.getElementById('nav-auth').innerHTML = `
+    <button class="btn btn-ghost" onclick="openModal('login')">Sign In</button>
+    <button class="btn btn-primary" onclick="openModal('signup')">Join Now</button>`;
+  document.getElementById('dashboard-login-msg').style.display = '';
+  document.getElementById('dashboard-content').style.display = 'none';
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function updateDashboard() {
+  if (!state.user) return;
+  document.getElementById('dash-eco-pts').textContent = state.ecoPoints;
+  document.getElementById('dash-eng').textContent = Math.round((state.engViews + state.engLikes + state.engShares) / 10);
+  document.getElementById('dash-chal').textContent = `${state.challengesDone}/7`;
+  document.getElementById('dash-chal-bar').style.width = `${(state.challengesDone / 7) * 100}%`;
+  document.getElementById('dash-scen').textContent = `${Math.min(state.scenariosExplored, 4)}/4`;
+  document.getElementById('dash-scen-bar').style.width = `${(Math.min(state.scenariosExplored, 4) / 4) * 100}%`;
+  document.getElementById('eng-views').textContent = state.engViews.toLocaleString();
+  document.getElementById('eng-likes').textContent = state.engLikes.toLocaleString();
+  document.getElementById('eng-shares').textContent = state.engShares.toLocaleString();
+}
+
+function simulateEngagement() {
+  state.engViews = Math.floor(Math.random() * 1500) + 800;
+  state.engLikes = Math.floor(state.engViews * (0.1 + Math.random() * 0.15));
+  state.engShares = Math.floor(state.engLikes * (0.2 + Math.random() * 0.2));
+
+  if (!state.chartEngagement) {
+    const ctx = document.getElementById('chart-engagement');
+    state.chartEngagement = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+        datasets: [
+          { label: 'Views', data: [120,185,240,198,310,420,380], borderColor: '#4ade80', tension: 0.4, pointRadius: 3 },
+          { label: 'Likes', data: [18,26,35,29,47,60,55], borderColor: '#facc15', tension: 0.4, pointRadius: 3 },
+          { label: 'Shares', data: [5,8,11,9,14,18,16], borderColor: '#f97316', tension: 0.4, pointRadius: 3 }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom', labels: { color: '#9cb8a6', font: { size: 10, family: "'DM Mono'" } } } },
+        scales: {
+          x: { grid: { color: '#1e3028' }, ticks: { color: '#5a7a65', font: { size: 10 } } },
+          y: { grid: { color: '#1e3028' }, ticks: { color: '#5a7a65', font: { size: 10 } } }
+        }
+      }
+    });
+  }
+  updateDashboard();
+}
+
+function updateEngagement() {
+  updateDashboard();
+}
+
+// ============================================================
+// CERTIFICATE
+// ============================================================
+function updateCertPreview() {
+  const name = state.user ? state.user.name : 'Your Name';
+  document.getElementById('cert-name').textContent = name;
+  document.getElementById('cert-date').textContent = new Date().toLocaleDateString('en-IN', {day:'2-digit', month:'long', year:'numeric'});
+  if (state.quizAttempts > 0) {
+    const pct = Math.round((state.quizScore / quizData.length) * 100);
+    document.getElementById('cert-score-display').innerHTML = `Score: ${state.quizScore}/10 (${pct}%) · Date: <span id="cert-date">${new Date().toLocaleDateString('en-IN', {day:'2-digit', month:'long', year:'numeric'})}</span>`;
+  }
+}
+
+function generateCertificate() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  const W = 297, H = 210;
+
+  // Background
+  doc.setFillColor(10, 15, 13); // Dark background
+  doc.rect(0, 0, W, H, 'F');
+
+  // Outer border (thick green)
+  doc.setDrawColor(74, 222, 128); // Green accent
+  doc.setLineWidth(3);
+  doc.rect(10, 10, W-20, H-20, 'S');
+
+  // Inner border (thin light)
+  doc.setDrawColor(156, 184, 166); // Light gray
+  doc.setLineWidth(0.5);
+  doc.rect(15, 15, W-30, H-30, 'S');
+
+  // Top small green text
+  doc.setTextColor(74, 222, 128);
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal');
+  doc.text('EcoVerse – Environment Awareness Platform', W/2, 25, { align: 'center' });
+
+  // Main heading
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(24);
+  doc.setFont('helvetica', 'bold');
+  doc.text('CERTIFICATE OF COMPLETION', W/2, 45, { align: 'center' });
+
+  // Body
+  doc.setFontSize(12);
+  doc.setFont('helvetica', 'normal');
+  doc.text('This is to certify that', W/2, 70, { align: 'center' });
+
+  // User name (big, bold, green)
+  const userName = localStorage.getItem('username') || 'Participant';
+  doc.setTextColor(74, 222, 128);
+  doc.setFontSize(28);
+  doc.setFont('helvetica', 'bold');
+  doc.text(userName, W/2, 85, { align: 'center' });
+
+  // Underline for name
+  doc.setDrawColor(74, 222, 128);
+  doc.setLineWidth(1);
+  const nameWidth = doc.getTextWidth(userName);
+  doc.line(W/2 - nameWidth/2 - 5, 88, W/2 + nameWidth/2 + 5, 88);
+
+  // Rest of body
+  doc.setTextColor(156, 184, 166);
+  doc.setFontSize(12);
+  doc.setFont('helvetica', 'normal');
+  doc.text('has successfully completed the', W/2, 100, { align: 'center' });
+  doc.text('Environment Awareness Program', W/2, 110, { align: 'center' });
+  doc.text('and secured:', W/2, 120, { align: 'center' });
+
+  // Score
+  const scoreValue = parseInt(localStorage.getItem('quizScore')) || 0;
+  const score = scoreValue > 0 ? `${scoreValue}/10` : 'N/A';
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(16);
+  doc.text(`${score} marks`, W/2, 135, { align: 'center' });
+
+  // Grade
+  const percentage = scoreValue * 10;
+  let grade = 'D';
+  if (percentage >= 90) grade = 'A';
+  else if (percentage >= 75) grade = 'B';
+  else if (percentage >= 50) grade = 'C';
+  doc.setTextColor(156, 184, 166);
+  doc.setFontSize(12);
+  doc.text(`Grade: ${grade}`, W/2, 145, { align: 'center' });
+
+  // Date
+  const date = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
+  doc.text(`on ${date}`, W/2, 155, { align: 'center' });
+
+  // Bottom section
+  // Certificate ID (left)
+  const certId = 'EV-' + Math.floor(100000 + Math.random() * 900000);
+  doc.setTextColor(90, 122, 101);
+  doc.setFontSize(10);
+  doc.text(`Certificate ID: ${certId}`, 25, H - 25);
+
+  // Authorized Signature (right)
+  doc.text('Authorized Signature', W - 80, H - 25);
+  doc.setDrawColor(156, 184, 166);
+  doc.setLineWidth(0.5);
+  doc.line(W - 80, H - 20, W - 25, H - 20);
+
+  doc.save(`EcoVerse_Certificate_${userName.replace(/ /g,'_')}.pdf`);
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function switchTab(group, tab) {
+  document.querySelectorAll(`[id^="${group}-"]`).forEach(el => {
+    if (el.classList.contains('tab-panel')) el.classList.remove('active');
+  });
+  document.getElementById(`${group}-${tab}`)?.classList.add('active');
+
+  // Update tab buttons
+  const panel = document.getElementById(`${group}-${tab}`);
+  if (panel) {
+    const allTabs = document.querySelectorAll('.tab-btn');
+    allTabs.forEach(btn => {
+      if (btn.getAttribute('onclick') === `switchTab('${group}','${tab}')`) {
+        btn.classList.add('active');
+      } else if (btn.getAttribute('onclick')?.startsWith(`switchTab('${group}'`)) {
+        btn.classList.remove('active');
+      }
+    });
+  }
+
+  if (state.user) {
+    state.engViews += 25;
+    updateEngagement();
+  }
+}
+
+// ============================================================
+// NOTIFICATION
+// ============================================================
+function showNotif(title, body) {
+  const notif = document.getElementById('notif');
+  document.getElementById('notif-title').textContent = title;
+  document.getElementById('notif-body').textContent = body;
+  notif.classList.add('show');
+  setTimeout(() => notif.classList.remove('show'), 4000);
+}
+
+// ============================================================
+// SCROLL ANIMATION
+// ============================================================
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.anim-in').forEach(el => observer.observe(el));
+
+// ============================================================
+// HERO CANVAS (Particle System)
+// ============================================================
+function initHeroCanvas() {
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let W = window.innerWidth, H = window.innerHeight;
+  canvas.width = W; canvas.height = H;
+
+  const particles = Array.from({length: 80}, () => ({
+    x: Math.random() * W, y: Math.random() * H,
+    vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4,
+    r: Math.random() * 2 + 0.5,
+    opacity: Math.random() * 0.4 + 0.1
+  }));
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    // Green gradient backdrop
+    const grd = ctx.createRadialGradient(W*0.3, H*0.4, 0, W*0.3, H*0.4, W*0.7);
+    grd.addColorStop(0, 'rgba(74,222,128,0.06)');
+    grd.addColorStop(1, 'rgba(74,222,128,0)');
+    ctx.fillStyle = grd;
+    ctx.fillRect(0,0,W,H);
+
+    particles.forEach((p, i) => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(74,222,128,${p.opacity})`;
+      ctx.fill();
+
+      // Connect nearby
+      particles.slice(i+1, i+5).forEach(p2 => {
+        const dx = p.x - p2.x, dy = p.y - p2.y;
+        const dist = Math.sqrt(dx*dx+dy*dy);
+        if (dist < 120) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y); ctx.lineTo(p2.x, p2.y);
+          ctx.strokeStyle = `rgba(74,222,128,${0.06 * (1 - dist/120)})`;
+          ctx.stroke();
+        }
+      });
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  window.addEventListener('resize', () => {
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W; canvas.height = H;
+  });
+}
+
+// ============================================================
+// SCROLL TO
+// ============================================================
+function scrollTo(sel) {
+  document.querySelector(sel)?.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ============================================================
+// COPY HELPER
+// ============================================================
+function copyText(id) {
+  showNotif('Copied!', 'Script copied to clipboard — ready to paste.');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  initHeroCanvas();
+  initCharts();
+  renderQuiz();
+  renderScenario();
+  renderChallenges();
+  initImmersive();
+  document.getElementById('cert-date').textContent = new Date().toLocaleDateString('en-IN', {day:'2-digit', month:'long', year:'numeric'});
+
+  // Close modal on overlay click
+  document.getElementById('auth-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // Scroll observer for new elements
+  setTimeout(() => {
+    document.querySelectorAll('.anim-in').forEach(el => observer.observe(el));
+  }, 500);
+
+  // Init games
+  initGames();
+});
+
+// ============================================================
+// GAMES ENGINE
+// ============================================================
+
+// --- Gamification state (localStorage backed) ---
+const gamesState = {
+  totalPts: parseInt(localStorage.getItem('eco_game_pts') || '0'),
+  badges: JSON.parse(localStorage.getItem('eco_badges') || '[]'),
+  timedQuizBest: parseInt(localStorage.getItem('tqg_best') || '0'),
+  wasteBest: parseInt(localStorage.getItem('ws_best') || '0'),
+  ecoDecisionBest: parseInt(localStorage.getItem('eco_best') || '0'),
+};
+
+function saveGamesState() {
+  localStorage.setItem('eco_game_pts', gamesState.totalPts);
+  localStorage.setItem('eco_badges', JSON.stringify(gamesState.badges));
+  localStorage.setItem('tqg_best', gamesState.timedQuizBest);
+  localStorage.setItem('ws_best', gamesState.wasteBest);
+  localStorage.setItem('eco_best', gamesState.ecoDecisionBest);
+}
+
+function addGamePoints(pts) {
+  gamesState.totalPts += pts;
+  // Also sync to main state
+  state.ecoPoints += pts;
+  saveGamesState();
+  renderGamesPts();
+  checkBadges();
+  if (state.user) updateEngagement();
+}
+
+function renderGamesPts() {
+  const el = document.getElementById('games-total-pts');
+  if (el) { el.textContent = gamesState.totalPts; el.classList.remove('pts-anim'); void el.offsetWidth; el.classList.add('pts-anim'); }
+  // Also update eco-points if visible
+  const ep = document.getElementById('eco-points');
+  if (ep) ep.textContent = state.ecoPoints;
+}
+
+// Achievements definition
+const achievements = [
+  { id: 'first_game', icon: '🎮', name: 'First Play', desc: 'Played your first game', pts: 10 },
+  { id: 'quiz_ace', icon: '🧠', name: 'Quiz Ace', desc: 'Score 7/8 or higher in Timed Quiz', pts: 30 },
+  { id: 'waste_hero', icon: '♻️', name: 'Waste Hero', desc: 'Sort all waste items correctly', pts: 20 },
+  { id: 'eco_mayor', icon: '🏛️', name: 'Eco Mayor', desc: 'Score 80+ in Eco Decision Maker', pts: 40 },
+  { id: 'eco_warrior', icon: '🌿', name: 'Eco Warrior', desc: 'Earn 100+ total game points', pts: 0 },
+  { id: 'champion', icon: '🏆', name: 'Champion', desc: 'Earn 200+ total game points', pts: 0 },
+];
+
+function checkBadges() {
+  let newBadge = false;
+  if (!gamesState.badges.includes('first_game')) { gamesState.badges.push('first_game'); newBadge = true; showNotif('🎮 Badge Unlocked!', 'First Play — you started your gaming journey!'); }
+  if (gamesState.timedQuizBest >= 7 && !gamesState.badges.includes('quiz_ace')) { gamesState.badges.push('quiz_ace'); newBadge = true; showNotif('🧠 Badge Unlocked!', 'Quiz Ace — excellent quiz performance!'); }
+  if (gamesState.wasteBest >= 12 && !gamesState.badges.includes('waste_hero')) { gamesState.badges.push('waste_hero'); newBadge = true; showNotif('♻️ Badge Unlocked!', 'Waste Hero — perfect waste sorting!'); }
+  if (gamesState.ecoDecisionBest >= 80 && !gamesState.badges.includes('eco_mayor')) { gamesState.badges.push('eco_mayor'); newBadge = true; showNotif('🏛️ Badge Unlocked!', 'Eco Mayor — outstanding city decisions!'); }
+  if (gamesState.totalPts >= 100 && !gamesState.badges.includes('eco_warrior')) { gamesState.badges.push('eco_warrior'); newBadge = true; showNotif('🌿 Badge Unlocked!', 'Eco Warrior — 100 points earned!'); }
+  if (gamesState.totalPts >= 200 && !gamesState.badges.includes('champion')) { gamesState.badges.push('champion'); newBadge = true; showNotif('🏆 Badge Unlocked!', 'Champion — 200 points! You are an EcoVerse legend!'); }
+  if (newBadge) { saveGamesState(); renderAchievements(); }
+}
+
+function renderAchievements() {
+  const shelf = document.getElementById('achievements-shelf');
+  if (!shelf) return;
+  shelf.innerHTML = achievements.map(a => {
+    const unlocked = gamesState.badges.includes(a.id);
+    return `<div class="achievement-badge ${unlocked ? 'unlocked' : 'locked'}">
+      <div class="ach-icon">${a.icon}</div>
+      <div>
+        <div class="ach-name">${a.name}${unlocked ? ' ✓' : ''}</div>
+        <div class="ach-desc">${a.desc}</div>
+        ${a.pts > 0 ? `<div style="font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--accent);margin-top:3px;">+${a.pts} pts on unlock</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function initGames() {
+  renderGamesPts();
+  renderAchievements();
+}
+
+// --- Game navigation ---
+let activeGame = null;
+
+function launchGame(gameId) {
+  document.getElementById('games-overview').style.display = 'none';
+  document.getElementById('game-timed-quiz').style.display = 'none';
+  document.getElementById('game-waste-sort').style.display = 'none';
+  document.getElementById('game-eco-decision').style.display = 'none';
+  activeGame = gameId;
+  if (gameId === 'timed-quiz') { document.getElementById('game-timed-quiz').style.display = 'block'; startTimedQuiz(); }
+  else if (gameId === 'waste-sort') { document.getElementById('game-waste-sort').style.display = 'block'; initWasteGame(); }
+  else if (gameId === 'eco-decision') { document.getElementById('game-eco-decision').style.display = 'block'; startEcoDecision(); }
+  document.getElementById('games').scrollIntoView({ behavior: 'smooth' });
+  checkBadges();
+}
+
+function exitGame() {
+  if (tqgTimer) clearInterval(tqgTimer);
+  document.getElementById('games-overview').style.display = 'grid';
+  document.getElementById('game-timed-quiz').style.display = 'none';
+  document.getElementById('game-waste-sort').style.display = 'none';
+  document.getElementById('game-eco-decision').style.display = 'none';
+  activeGame = null;
+}
+
+// ============================================================
+// GAME 1: TIMED QUIZ
+// ============================================================
+const tqgData = [
+  { topic:'Air Quality Basics', q:'What does AQI stand for?', opts:['Air Quality Index','Atmosphere Quality Indicator','Annual Quality Inspection','Airborne Quality Influence'], ans:0, exp:'AQI (Air Quality Index) is a standardized scale used by governments to communicate how polluted the air is in real time.' },
+  { topic:'Health Impact', q:'Which air pollutant is most associated with respiratory disease at small concentrations?', opts:['CO₂','NOx','PM2.5','SO₂'], ans:2, exp:'PM2.5 — particles smaller than 2.5 micrometers — can penetrate deep into the lung alveoli and enter the bloodstream, causing cardiovascular and respiratory diseases.' },
+  { topic:'India Statistics', q:'Which Indian city had the highest PM2.5 annual average in 2023?', opts:['Delhi','Mumbai','Begusarai','Kanpur'], ans:2, exp:'Begusarai, Bihar recorded 118.9 µg/m³ annual average PM2.5 in 2023 — nearly 24× the WHO safe limit of 5 µg/m³.' },
+  { topic:'Policy', q:'What is the primary goal of India\'s National Clean Air Programme (NCAP)?', opts:['Ban all diesel vehicles','Reduce PM10/PM2.5 by 20–30% in 132 cities by 2024','Plant 1 billion trees','Achieve zero-carbon electricity by 2030'], ans:1, exp:'NCAP targets a 20–30% reduction in PM10 and PM2.5 concentrations in 132 non-attainment cities by 2024, with a budget of ₹4,500 crore.' },
+  { topic:'Global Context', q:'How much did Beijing reduce its PM2.5 between 2013 and 2023?', opts:['15%','30%','55%','80%'], ans:2, exp:'Beijing achieved a 55% reduction in PM2.5 from 89.5 µg/m³ (2013) to 33 µg/m³ (2023) through coordinated policy investing $277 billion.' },
+  { topic:'Causes', q:'What percentage of India\'s PM2.5 comes from industrial sources including power plants?', opts:['20%','35%','51%','67%'], ans:2, exp:'Industrial emissions including thermal power plants, steel mills, and brick kilns account for approximately 51% of PM2.5 in India according to CPCB source apportionment studies.' },
+  { topic:'WHO Guidelines', q:'What is the WHO\'s revised 2021 annual safe limit for PM2.5?', opts:['25 µg/m³','15 µg/m³','10 µg/m³','5 µg/m³'], ans:3, exp:'WHO revised its PM2.5 annual guideline from 10 to 5 µg/m³ in 2021, reflecting stronger evidence that even low concentrations cause significant health harm.' },
+  { topic:'Solutions', q:'Which fuel standard did India adopt in April 2020 to reduce vehicular emissions?', opts:['Euro 4 / BS-IV','Euro 5 / BS-V','Bharat Stage 6 (BS-VI)','Bharat Stage 7'], ans:2, exp:'India leapfrogged from BS-IV to BS-VI (equivalent to Euro 6) standards in April 2020, skipping BS-V entirely. This significantly reduces NOx and PM from vehicles.' },
+];
+
+let tqgCurrent = 0, tqgScore = 0, tqgTimer = null, tqgTimeLeft = 0, tqgAnswered = false;
+
+function startTimedQuiz() {
+  tqgCurrent = 0; tqgScore = 0;
+  document.getElementById('tqg-playing').style.display = 'block';
+  document.getElementById('tqg-result').style.display = 'none';
+  renderTQG();
+}
+
+function renderTQG() {
+  if (tqgTimer) clearInterval(tqgTimer);
+  tqgAnswered = false;
+  const d = tqgData[tqgCurrent];
+  document.getElementById('tqg-topic').textContent = d.topic;
+  document.getElementById('tqg-q').textContent = d.q;
+  document.getElementById('tqg-progress-label').textContent = `Question ${tqgCurrent + 1} of ${tqgData.length}`;
+  document.getElementById('tqg-score-label').textContent = `Score: ${tqgScore}`;
+  document.getElementById('tqg-progress').style.width = `${((tqgCurrent) / tqgData.length) * 100}%`;
+  document.getElementById('tqg-exp').style.display = 'none';
+  document.getElementById('tqg-next').style.display = 'none';
+
+  const opts = document.getElementById('tqg-options');
+  opts.innerHTML = d.opts.map((o, i) => `<button class="quiz-option" onclick="tqgAnswer(${i})">
+    <span class="quiz-letter">${String.fromCharCode(65+i)}</span>${o}
+  </button>`).join('');
+
+  startTQGTimer();
+}
+
+function startTQGTimer() {
+  tqgTimeLeft = 20;
+  updateTimerUI();
+  tqgTimer = setInterval(() => {
+    tqgTimeLeft--;
+    updateTimerUI();
+    if (tqgTimeLeft <= 0) { clearInterval(tqgTimer); if (!tqgAnswered) timeExpired(); }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  const pct = (tqgTimeLeft / 20) * 100;
+  const ring = document.getElementById('tqg-timer-ring');
+  const num = document.getElementById('tqg-timer-num');
+  if (!ring || !num) return;
+  ring.style.background = `conic-gradient(${tqgTimeLeft <= 5 ? 'var(--danger2)' : tqgTimeLeft <= 10 ? 'var(--warn)' : 'var(--accent)'} ${pct}%, var(--surface2) 0)`;
+  num.textContent = tqgTimeLeft;
+  num.className = 'timer-inner' + (tqgTimeLeft <= 5 ? ' danger' : tqgTimeLeft <= 10 ? ' warn' : '');
+}
+
+function timeExpired() {
+  tqgAnswered = true;
+  const d = tqgData[tqgCurrent];
+  const opts = document.querySelectorAll('#tqg-options .quiz-option');
+  opts.forEach(b => b.disabled = true);
+  opts[d.ans].classList.add('correct');
+  document.getElementById('tqg-exp-text').textContent = '⏰ Time\'s up! ' + d.exp;
+  document.getElementById('tqg-exp').style.display = 'block';
+  document.getElementById('tqg-next').style.display = 'inline-flex';
+}
+
+function tqgAnswer(idx) {
+  if (tqgAnswered) return;
+  clearInterval(tqgTimer);
+  tqgAnswered = true;
+  const d = tqgData[tqgCurrent];
+  const opts = document.querySelectorAll('#tqg-options .quiz-option');
+  opts.forEach(b => b.disabled = true);
+  opts[d.ans].classList.add('correct');
+  if (idx === d.ans) {
+    tqgScore++;
+    opts[idx].classList.add('correct');
+  } else {
+    opts[idx].classList.add('wrong');
+  }
+  document.getElementById('tqg-exp-text').textContent = d.exp;
+  document.getElementById('tqg-exp').style.display = 'block';
+  document.getElementById('tqg-next').style.display = 'inline-flex';
+}
+
+function tqgNext() {
+  tqgCurrent++;
+  if (tqgCurrent >= tqgData.length) { showTQGResult(); return; }
+  renderTQG();
+}
+
+function showTQGResult() {
+  document.getElementById('tqg-playing').style.display = 'none';
+  document.getElementById('tqg-result').style.display = 'block';
+  const pct = Math.round((tqgScore / tqgData.length) * 100);
+  document.getElementById('tqg-result-score').textContent = `${tqgScore}/${tqgData.length}`;
+  let icon = '😔', title = '', fb = '';
+  if (pct >= 88) { icon = '🏆'; title = 'Outstanding!'; fb = 'You are an air pollution expert! Your knowledge can help create real change in your community.'; }
+  else if (pct >= 62) { icon = '🌿'; title = 'Well Done!'; fb = 'Good performance! Review the topics you missed to strengthen your knowledge further.'; }
+  else if (pct >= 37) { icon = '📚'; title = 'Keep Learning!'; fb = 'A fair attempt! Explore the Research and Data sections to deepen your environmental knowledge.'; }
+  else { icon = '🌱'; title = 'Just Getting Started!'; fb = 'Don\'t be discouraged — every expert was once a beginner. Study the platform content and try again!'; }
+  document.getElementById('tqg-result-icon').textContent = icon;
+  document.getElementById('tqg-result-title').textContent = title;
+  document.getElementById('tqg-result-feedback').textContent = fb;
+  const pts = tqgScore * 10;
+  document.getElementById('tqg-pts-earned').textContent = `+${pts} Eco Points earned!`;
+  if (tqgScore > gamesState.timedQuizBest) gamesState.timedQuizBest = tqgScore;
+  addGamePoints(pts);
+}
+
+// ============================================================
+// GAME 2: WASTE SORTING
+// ============================================================
+const wasteItems = [
+  { id:'w1', emoji:'📰', name:'Newspaper', bin:'recyclable' },
+  { id:'w2', emoji:'🍌', name:'Banana Peel', bin:'organic' },
+  { id:'w3', emoji:'🔋', name:'AA Battery', bin:'hazardous' },
+  { id:'w4', emoji:'🥤', name:'Plastic Bottle', bin:'recyclable' },
+  { id:'w5', emoji:'☕', name:'Coffee Grounds', bin:'organic' },
+  { id:'w6', emoji:'💡', name:'CFL Bulb', bin:'hazardous' },
+  { id:'w7', emoji:'📦', name:'Cardboard Box', bin:'recyclable' },
+  { id:'w8', emoji:'🌿', name:'Dry Leaves', bin:'organic' },
+  { id:'w9', emoji:'🖥️', name:'Old Laptop', bin:'hazardous' },
+  { id:'w10', emoji:'🧴', name:'Shampoo Bottle', bin:'recyclable' },
+  { id:'w11', emoji:'🍖', name:'Food Scraps', bin:'organic' },
+  { id:'w12', emoji:'🧻', name:'Dirty Tissue', bin:'general' },
+];
+
+let wsDropped = {};
+
+function initWasteGame() {
+  wsDropped = {};
+  document.getElementById('ws-playing').style.display = 'block';
+  document.getElementById('ws-result').style.display = 'none';
+  document.getElementById('ws-score-label').textContent = 'Score: 0';
+  document.getElementById('ws-status').textContent = 'Sort all items to complete the challenge!';
+
+  ['recyclable','organic','hazardous','general'].forEach(b => {
+    document.getElementById(`ws-bin-${b}`).className = 'waste-bin';
+    document.getElementById(`ws-bin-${b}-items`).innerHTML = '';
+  });
+
+  const src = document.getElementById('ws-source');
+  src.innerHTML = wasteItems.map(item =>
+    `<div class="waste-item" draggable="true" id="waste-${item.id}"
+      ondragstart="wsDragStart(event,'${item.id}')"
+      ondragend="wsDragEnd(event)">
+      ${item.emoji} ${item.name}
+    </div>`
+  ).join('');
+}
+
+let draggingId = null;
+
+function wsDragStart(e, id) { draggingId = id; e.dataTransfer.setData('text/plain', id); setTimeout(() => { const el = document.getElementById(`waste-${id}`); if(el) el.style.opacity='0.4'; }, 0); }
+function wsDragEnd(e) { if(draggingId) { const el = document.getElementById(`waste-${draggingId}`); if(el) el.style.opacity='1'; } }
+function wsDragOver(e, binId) { e.preventDefault(); document.getElementById(`ws-bin-${binId}`).classList.add('drag-over'); }
+function wsDragLeave(e, binId) { document.getElementById(`ws-bin-${binId}`).classList.remove('drag-over'); }
+
+function wsDrop(e, binId) {
+  e.preventDefault();
+  const id = e.dataTransfer.getData('text/plain') || draggingId;
+  if (!id) return;
+  document.getElementById(`ws-bin-${binId}`).classList.remove('drag-over');
+  const item = wasteItems.find(w => w.id === id);
+  if (!item) return;
+
+  // Remove from source or other bin
+  const srcEl = document.getElementById(`waste-${id}`);
+  if (srcEl) srcEl.remove();
+  // Remove from any bin it was in
+  document.querySelectorAll('.waste-items .waste-item').forEach(el => {
+    if (el.id === `waste-${id}`) el.remove();
+  });
+
+  wsDropped[id] = binId;
+  const correct = item.bin === binId;
+
+  const binItems = document.getElementById(`ws-bin-${binId}-items`);
+  binItems.innerHTML += `<div class="waste-item" id="waste-${id}" style="border-color:${correct ? 'var(--accent)' : 'var(--danger2)'};">${item.emoji} ${item.name} ${correct ? '✓' : '✗'}</div>`;
+
+  const bin = document.getElementById(`ws-bin-${binId}`);
+  bin.classList.add(correct ? 'correct-drop' : 'wrong-drop');
+  setTimeout(() => bin.classList.remove('correct-drop','wrong-drop'), 600);
+
+  // Check completion
+  if (Object.keys(wsDropped).length === wasteItems.length) { setTimeout(showWSResult, 700); }
+  else {
+    const correctSoFar = Object.entries(wsDropped).filter(([wid, b]) => wasteItems.find(w=>w.id===wid)?.bin === b).length;
+    document.getElementById('ws-score-label').textContent = `Score: ${correctSoFar}/${wasteItems.length}`;
+    document.getElementById('ws-status').textContent = `${wasteItems.length - Object.keys(wsDropped).length} items remaining`;
+  }
+}
+
+function wsDropSource(e) { /* no-op for returning items */ }
+
+function showWSResult() {
+  const correct = Object.entries(wsDropped).filter(([id, bin]) => wasteItems.find(w=>w.id===id)?.bin === bin).length;
+  document.getElementById('ws-playing').style.display = 'none';
+  document.getElementById('ws-result').style.display = 'block';
+  const pct = Math.round((correct / wasteItems.length) * 100);
+  document.getElementById('ws-result-score').textContent = `${correct}/${wasteItems.length}`;
+  let icon = '😔', title = '', fb = '';
+  if (correct === wasteItems.length) { icon = '♻️'; title = 'Perfect Sort!'; fb = 'Excellent! You sorted every item correctly. Proper waste segregation reduces landfill burden, lowers methane emissions, and enables recycling — a critical step for environmental health.'; }
+  else if (pct >= 70) { icon = '🌿'; title = 'Good Job!'; fb = 'Most items sorted correctly! Waste segregation at source is one of the simplest yet most impactful daily habits for the environment.'; }
+  else { icon = '📚'; title = 'Keep Practising!'; fb = 'Waste segregation can be tricky. Hazardous waste (batteries, bulbs, electronics) needs special handling as it contains toxic metals that contaminate soil and water.'; }
+  document.getElementById('ws-result-icon').textContent = icon;
+  document.getElementById('ws-result-title').textContent = title;
+  document.getElementById('ws-result-feedback').textContent = fb;
+  const pts = correct * 5;
+  document.getElementById('ws-pts-earned').textContent = `+${pts} Eco Points earned!`;
+  if (correct > gamesState.wasteBest) gamesState.wasteBest = correct;
+  addGamePoints(pts);
+}
+
+// ============================================================
+// GAME 3: ECO DECISION MAKER
+// ============================================================
+const ecoScenarios = [
+  {
+    tag:'ENERGY POLICY', title:'The City\'s Coal Power Plant',
+    desc:'Your city\'s only power plant runs on coal and provides 80% of electricity. Closing it will cause power cuts; keeping it causes severe air pollution. What do you do?',
+    options:[
+      { icon:'🌿', label:'Phase out coal over 5 years with solar transition', impact:'Air +25 | Health +20 | Economy -10', score:90, type:'good', feedback:'Excellent decision! A phased transition allows economic adjustment while steadily improving air quality. This mirrors Beijing\'s successful strategy that cut PM2.5 by 55%.' },
+      { icon:'🏭', label:'Keep coal plant but add emission filters', impact:'Air +5 | Health +5 | Economy +10', score:45, type:'ok', feedback:'A partial measure. Filters help but don\'t eliminate the core pollution. A temporary solution that delays necessary transformation.' },
+      { icon:'💸', label:'Keep coal plant unchanged to protect jobs', impact:'Air -10 | Health -15 | Economy +5', score:15, type:'bad', feedback:'Short-term economic thinking leads to long-term health costs. Air pollution costs India $132 billion annually in lost productivity and healthcare.' },
+    ]
+  },
+  {
+    tag:'TRANSPORT', title:'Traffic & Vehicle Emissions',
+    desc:'Your city has 5 million vehicles, most old diesel models. Vehicle emissions cause 28% of PM2.5. Budget allows ONE major intervention.',
+    options:[
+      { icon:'🚌', label:'Invest in mass electric bus rapid transit system', impact:'Air +20 | Health +15 | Economy -5', score:85, type:'good', feedback:'Smart investment! Public EV transit reduces vehicles, emissions, and congestion simultaneously. Cities like Oslo and Shenzhen proved this model works at scale.' },
+      { icon:'🔄', label:'Enforce odd-even vehicle scheme on alternate days', impact:'Air +8 | Health +6 | Economy -5', score:50, type:'ok', feedback:'Odd-even reduces traffic temporarily but has low long-term impact and many exemptions. It\'s a visible policy action, not a structural solution.' },
+      { icon:'🏎️', label:'Build more flyovers and highways to reduce congestion', impact:'Air -5 | Health -5 | Economy +10', score:10, type:'bad', feedback:'Induced demand: more roads generate more traffic. This is the classic policy trap. Cities like Seoul tore down highways to reduce pollution and improve health outcomes.' },
+    ]
+  },
+  {
+    tag:'INDUSTRY', title:'Industrial Zone Relocation',
+    desc:'A cluster of 200 factories on the city\'s edge violates emission norms. Residents report severe respiratory issues. What action do you take?',
+    options:[
+      { icon:'⚖️', label:'Shut non-compliant factories; offer relocation grants', impact:'Air +22 | Health +25 | Economy -8', score:88, type:'good', feedback:'Decisive regulatory action. Short-term economic pain leads to significant health gains. This is exactly what CAQM (Commission for Air Quality Management) was created to do in Delhi-NCR.' },
+      { icon:'📋', label:'Issue warnings and fines; allow 2-year compliance window', impact:'Air +5 | Health +5 | Economy +5', score:40, type:'ok', feedback:'Regulation without enforcement is ineffective. Indian courts have repeatedly criticized this approach. Fines must be large enough to incentivize change.' },
+      { icon:'🤝', label:'Subsidize the industries to keep running and provide jobs', impact:'Air -8 | Health -12 | Economy +15', score:8, type:'bad', feedback:'Prioritizing industry over public health violates the right to life guaranteed under Article 21 of the Indian Constitution. The Supreme Court has intervened in Delhi pollution cases on exactly this basis.' },
+    ]
+  },
+  {
+    tag:'AGRICULTURE', title:'Crop Stubble Burning Season',
+    desc:'It\'s October. Farmers in surrounding districts plan to burn 2 million tonnes of paddy stubble. This will add 40% more PM2.5 to your city for 3 weeks.',
+    options:[
+      { icon:'🚜', label:'Deploy free Happy Seeders + subsidy for zero-burning', impact:'Air +18 | Health +15 | Economy -12', score:82, type:'good', feedback:'The right approach! Happy Seeders allow crop residue to be ploughed back into the soil instead of burned. This is what the Union government\'s Crop Residue Management Scheme aims to do.' },
+      { icon:'🚁', label:'Ban burning and monitor with satellite, fine violators', impact:'Air +10 | Health +10 | Economy -5', score:60, type:'ok', feedback:'Monitoring and fines help but without viable alternatives, farmers have no choice. Enforcement without support leads to non-compliance and farmer resentment.' },
+      { icon:'🙈', label:'Issue advisories but take no enforcement action', impact:'Air -15 | Health -18 | Economy 0', score:5, type:'bad', feedback:'Inaction allows 2 million tonnes of particulate matter into the air. This is the pattern repeated every winter in Delhi — advisory without action means 12 million people breathe dangerous air for weeks.' },
+    ]
+  },
+  {
+    tag:'MONITORING', title:'Air Quality Data Transparency',
+    desc:'Your city only has 3 air quality monitoring stations. Citizens and researchers demand more accurate, real-time data across all 50 wards.',
+    options:[
+      { icon:'📡', label:'Deploy 50 low-cost sensors across all wards + open data portal', impact:'Air 0 | Health +10 | Economy -5', score:78, type:'good', feedback:'Data transparency enables accountability. Open pollution data empowers citizens, researchers, journalists, and courts to demand action. IQAir\'s global impact comes from exactly this kind of transparent data.' },
+      { icon:'🔬', label:'Upgrade 3 existing stations to WHO-grade accuracy', impact:'Air 0 | Health +5 | Economy -3', score:45, type:'ok', feedback:'Better accuracy helps but limited coverage means vast areas have no data. Sparse monitoring enables plausible deniability about pollution levels in affected neighbourhoods.' },
+      { icon:'🔒', label:'Keep data with government; share only quarterly reports', impact:'Air 0 | Health -5 | Economy 0', score:5, type:'bad', feedback:'Data opacity prevents accountability. NGT (National Green Tribunal) has repeatedly ordered government agencies to make pollution data public in real time. Opacity is not a policy — it\'s a failure of governance.' },
+    ]
+  },
+  {
+    tag:'PUBLIC AWARENESS', title:'Environmental Education Budget',
+    desc:'You have a surplus of ₹10 crore. Environmental NGOs request funding for school air quality programs. Industry lobbists want road tax cuts instead.',
+    options:[
+      { icon:'🏫', label:'Fund environmental curriculum in all 500 city schools', impact:'Air +5 | Health +12 | Economy -2', score:80, type:'good', feedback:'Generational investment! Children educated about air quality become advocates at home and in their communities. UNICEF research shows that children are 3× more vulnerable to air pollution\'s effects than adults.' },
+      { icon:'📱', label:'Launch public awareness campaign on social media', impact:'Air +3 | Health +6 | Economy -2', score:55, type:'ok', feedback:'Awareness campaigns have limited reach and retention. They work best when combined with tangible policy changes that give citizens the tools to take action.' },
+      { icon:'🚗', label:'Reduce road tax to please voters and increase car purchases', impact:'Air -12 | Health -10 | Economy +8', score:5, type:'bad', feedback:'A classic political choice with environmental cost. Lower road taxes incentivise more vehicle ownership, directly increasing emissions — the opposite of what an air quality crisis demands.' },
+    ]
+  },
+];
+
+let ecoCurrentIdx = 0, ecoScores = [], ecoAirQ = 50, ecoHealth = 50, ecoEconomy = 60;
+
+function startEcoDecision() {
+  ecoCurrentIdx = 0; ecoScores = []; ecoAirQ = 50; ecoHealth = 50; ecoEconomy = 60;
+  document.getElementById('eco-playing').style.display = 'block';
+  document.getElementById('eco-result').style.display = 'none';
+  document.getElementById('eco-feedback').style.display = 'none';
+  renderEcoScene();
+}
+
+function renderEcoScene() {
+  const s = ecoScenarios[ecoCurrentIdx];
+  document.getElementById('eco-q-num').textContent = ecoCurrentIdx + 1;
+  document.getElementById('eco-scene-tag').textContent = s.tag;
+  document.getElementById('eco-scene-title').textContent = s.title;
+  document.getElementById('eco-scene-desc').textContent = s.desc;
+  document.getElementById('eco-progress').style.width = `${((ecoCurrentIdx) / ecoScenarios.length) * 100}%`;
+  document.getElementById('eco-feedback').style.display = 'none';
+  document.getElementById('eco-scene-card').style.display = 'block';
+  updateEcoBars();
+
+  const optsEl = document.getElementById('eco-options');
+  optsEl.innerHTML = s.options.map((o, i) =>
+    `<div class="scenario-option" onclick="ecoChoose(${i})">
+      <div class="scenario-opt-icon">${o.icon}</div>
+      <div>
+        <div style="font-weight:600;margin-bottom:3px;">${o.label}</div>
+        <div style="font-size:0.78rem;color:var(--text3);font-family:'DM Mono',monospace;">${o.impact}</div>
+      </div>
+    </div>`
+  ).join('');
+}
+
+function ecoChoose(optIdx) {
+  const s = ecoScenarios[ecoCurrentIdx];
+  const o = s.options[optIdx];
+  ecoScores.push(o.score);
+
+  // Update metrics
+  const parts = o.impact.split('|');
+  parts.forEach(p => {
+    const m = p.trim().match(/(Air|Health|Economy)\s*([+-]?\d+)/);
+    if (!m) return;
+    const val = parseInt(m[2]);
+    if (m[1] === 'Air') ecoAirQ = Math.min(100, Math.max(0, ecoAirQ + val));
+    if (m[1] === 'Health') ecoHealth = Math.min(100, Math.max(0, ecoHealth + val));
+    if (m[1] === 'Economy') ecoEconomy = Math.min(100, Math.max(0, ecoEconomy + val));
+  });
+
+  updateEcoBars();
+
+  // Disable all options
+  document.querySelectorAll('#eco-options .scenario-option').forEach((el, i) => {
+    el.classList.add('disabled');
+    if (i === optIdx) el.classList.add(`selected-${o.type}`);
+  });
+
+  document.getElementById('eco-scene-card').style.display = 'block';
+  const fb = document.getElementById('eco-feedback');
+  fb.style.display = 'block';
+  document.getElementById('eco-fb-icon').textContent = o.type === 'good' ? '✅' : o.type === 'ok' ? '⚠️' : '❌';
+  document.getElementById('eco-fb-title').textContent = o.type === 'good' ? 'Excellent Choice!' : o.type === 'ok' ? 'Adequate Decision' : 'Poor Choice!';
+  document.getElementById('eco-fb-desc').textContent = o.feedback;
+  document.getElementById('eco-fb-impact').textContent = `Impact → ${o.impact}`;
+  document.getElementById('eco-next-btn').textContent = ecoCurrentIdx + 1 >= ecoScenarios.length ? 'See Final Report →' : 'Next Decision →';
+  document.getElementById('eco-score-label').textContent = `Score: ${Math.round(ecoScores.reduce((a,b)=>a+b,0)/ecoScores.length)}`;
+}
+
+function updateEcoBars() {
+  const airBar = document.getElementById('eco-bar-air');
+  const healthBar = document.getElementById('eco-bar-health');
+  const econBar = document.getElementById('eco-bar-economy');
+  if (airBar) { airBar.style.width = ecoAirQ + '%'; airBar.className = 'eco-score-fill' + (ecoAirQ < 30 ? ' low' : ecoAirQ < 60 ? ' medium' : ''); }
+  if (healthBar) { healthBar.style.width = ecoHealth + '%'; healthBar.className = 'eco-score-fill' + (ecoHealth < 30 ? ' low' : ecoHealth < 60 ? ' medium' : ''); }
+  if (econBar) { econBar.style.width = ecoEconomy + '%'; econBar.className = 'eco-score-fill medium' + (ecoEconomy < 30 ? ' low' : ''); }
+}
+
+function ecoNext() {
+  ecoCurrentIdx++;
+  if (ecoCurrentIdx >= ecoScenarios.length) { showEcoResult(); return; }
+  renderEcoScene();
+}
+
+function showEcoResult() {
+  document.getElementById('eco-playing').style.display = 'none';
+  document.getElementById('eco-result').style.display = 'block';
+  const avg = Math.round(ecoScores.reduce((a,b)=>a+b,0) / ecoScores.length);
+  document.getElementById('eco-result-score').textContent = avg;
+  let icon, title, fb;
+  if (avg >= 80) { icon='🏆'; title='Visionary Mayor!'; fb='Outstanding leadership! Your decisions would significantly improve air quality, public health, and set a model for other Indian cities. You prioritized long-term environmental welfare over short-term political gains.'; }
+  else if (avg >= 55) { icon='🌿'; title='Responsible Mayor'; fb='Good governance with room for improvement. Some of your decisions balanced competing interests well. A few tougher environmental calls would have created lasting positive impact for your citizens.'; }
+  else { icon='📉'; title='City Struggles'; fb='Your decisions prioritized short-term economic or political gains over environmental health. Air pollution costs far more in healthcare and productivity than the cost of green investment. Time to rethink!'; }
+  document.getElementById('eco-result-icon').textContent = icon;
+  document.getElementById('eco-result-title').textContent = title;
+  document.getElementById('eco-result-feedback').textContent = fb;
+  const pts = Math.round(avg * 1.2);
+  document.getElementById('eco-pts-earned').textContent = `+${pts} Eco Points earned!`;
+  if (avg > gamesState.ecoDecisionBest) gamesState.ecoDecisionBest = avg;
+  addGamePoints(pts);
+}
+</script>
+</body>
+</html>
